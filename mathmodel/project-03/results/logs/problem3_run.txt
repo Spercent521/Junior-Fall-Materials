@@ -1,0 +1,12 @@
+Run time (Asia/Shanghai): 2026-11-16T18:45:31+08:00
+$ .venv/bin/python src/solve.py --part 3
+PROBLEM 3 | directed shortest path
+Route: v1 -> v3 -> v2 -> v5 -> v8
+Segment costs: [3, 2, 1, 6]
+Minimum cost: 12
+Distances v1..v9: [0, 5, 3, 1, 6, 10, 9, 12, None]
+All simple paths checked: 14
+All optimal routes: [[1, 3, 2, 5, 8]]
+Dijkstra / independent enumeration: PASS
+
+Exit status: 0

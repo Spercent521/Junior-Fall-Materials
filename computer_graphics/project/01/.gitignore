@@ -1,0 +1,37 @@
+# Project-local build output (paths are relative to this file).
+/build/
+/build-*/
+/cmake-build-*/
+**/build/
+
+# C/C++ intermediate files and macOS debug symbols.
+*.o
+*.obj
+*.pch
+*.gch
+*.dSYM/
+
+# macOS metadata.
+.DS_Store
+._*
+
+# Editor and office lock/backup files; keep shared editor configuration.
+*~
+*.swp
+*.swo
+~$*
+.~lock.*#
+
+# Local environment secrets; keep example configuration.
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# TeX auxiliary files; final PDFs remain trackable.
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk

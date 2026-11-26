@@ -1,0 +1,469 @@
+% !TeX program = xelatex
+\documentclass[UTF8,fontset=fandol,12pt,a4paper]{ctexart}
+\usepackage[left=2.5cm,right=2.5cm,top=2.45cm,bottom=2.45cm]{geometry}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\IfFontExistsTF{Menlo}{\setmonofont{Menlo}[Scale=0.85]}{\setmonofont{Latin Modern Mono}[Scale=0.85]}
+\IfFontExistsTF{Songti SC}{
+ \setCJKmainfont{Songti SC}[BoldFont={Heiti SC}]
+ \setCJKsansfont{Heiti SC}
+}{}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,graphicx}
+\usepackage{caption,needspace,placeins,fancyhdr,listings,xcolor,float}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\SetAlgorithmName{算法}{算法}{算法目录}
+\SetKwInput{KwIn}{输入}\SetKwInput{KwOut}{输出}
+\SetKw{Return}{返回}
+\SetKwFor{For}{对}{执行}{结束}
+\SetKwFor{While}{当}{执行}{结束}
+\SetKwIF{If}{ElseIf}{Else}{若}{则}{否则若}{否则}{结束}
+\SetAlFnt{\small}\SetArgSty{textnormal}\DontPrintSemicolon
+\usepackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={数学建模第三次上机报告},pdfauthor={孙泽龙}}
+\linespread{1.3}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\pagestyle{fancy}\fancyhf{}\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setcounter{tocdepth}{2}
+\ctexset{section={format=\sffamily\zihao{3},beforeskip=16pt,afterskip=9pt},
+ subsection={format=\sffamily\zihao{4},beforeskip=12pt,afterskip=7pt},
+ contentsname={目\quad 录}}
+\captionsetup{font=small,labelsep=quad}
+\renewcommand{\arraystretch}{1.16}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\lstset{language=Python,basicstyle=\ttfamily\fontsize{8}{10}\linespread{1}\selectfont,
+ numbers=left,numberstyle=\tiny\color{black!50},numbersep=6pt,
+ xleftmargin=1.5em,breaklines=true,columns=fullflexible,keepspaces=true,
+ showstringspaces=false,keywordstyle=\bfseries,commentstyle=\color{black!55},
+ aboveskip=8pt,belowskip=8pt}
+\newcommand{\fig}[3]{\begin{figure}[H]\centering
+ \includegraphics[width=#1\linewidth]{#2}\caption{#3}\end{figure}}
+\newcommand{\evidence}[2]{%
+ \IfFileExists{../../results/screenshots/problem#1_terminal.png}{
+ \fig{1}{../../results/screenshots/problem#1_terminal.png}{#2的真实终端截图}
+ }{
+ \par\medskip\noindent\begin{minipage}{\linewidth}
+ 本题保留实际运行文本输出如下；尚未提供真实终端截图。该记录不是截图。
+ \lstinputlisting[language={},numbers=none,basicstyle=\ttfamily\fontsize{9}{11}\linespread{1}\selectfont]{../../results/logs/problem#1_run.txt}
+ \end{minipage}\par\medskip
+ }}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}\centering
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\vspace*{0.7cm}
+\includegraphics[width=3.5cm]{assets/cug-emblem.png}\par
+\vspace{0.9cm}
+{\sffamily\fontsize{22}{29}\selectfont 中国地质大学（武汉）\par}
+\vspace{1.1cm}
+{\sffamily\fontsize{26}{35}\selectfont 数学建模第三次上机报告\par}
+\vspace{2.5cm}
+{\fontsize{17}{26}\selectfont
+题目：生产优化、二次规划与最短路线\par}
+\vspace{1.3cm}
+{\fontsize{18}{28}\selectfont
+\setlength{\tabcolsep}{0pt}
+\begin{tabular}{@{}l@{\hspace{0.4cm}}l@{}}
+姓名： & \underline{\makebox[6.5cm][c]{\strut 孙泽龙}}\\[20pt]
+学号： & \underline{\makebox[6.5cm][c]{\strut 20241003223}}\\[20pt]
+班级： & \underline{\makebox[6.5cm][c]{\strut 191242}}
+\end{tabular}\par}
+\vfill
+\end{titlepage}
+\pagenumbering{roman}\hypersetup{pageanchor=true}
+\tableofcontents\clearpage\pagenumbering{arabic}
+
+\section{彩电生产与灵敏度分析}
+\subsection{问题理解}
+两种彩电的销量会降低自身及另一种彩电的平均售价，因此不能按固定单价计算利润。
+目标是在年度利润最大的条件下确定两种彩电的生产量，并选择三个题给参数分析灵敏度。
+假设生产量等于销量，无积压、产能及税费约束；原题没有提供这些附加条件。
+建议零售价按零销量时的价格截距解释，价格下降系数统一换算为美元。
+
+\begin{table}[H]\centering\small
+\caption{题给参数与符号（价格及成本以美元计）}
+\begin{tabularx}{\linewidth}{lLL}
+\toprule 符号 & 含义 & 数值或取值\\\midrule
+$x,y$ & 19、21 英寸彩电的年度产销量 & 非负整数，单位为台\\
+$a,b$ & 两种彩电的基准售价 & 339，399\\
+$c_1,c_2$ & 两种彩电的单位变动成本 & 195，225\\
+$s_1,s_2$ & 自身销量对自身均价的下降系数 & 均为 0.01 美元/台\\
+$t_{12},t_{21}$ & $y$ 对第一种、$x$ 对第二种均价的影响 & 0.003，0.004 美元/台\\
+$F$ & 年固定成本 & 400000\\
+$p_1,p_2,\Pi$ & 平均售价、年度总利润 & 决策变量的函数\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{模型建立}
+平均售价函数为
+\begin{equation}
+p_1=a-s_1x-t_{12}y=339-0.01x-0.003y,\quad
+p_2=b-t_{21}x-s_2y=399-0.004x-0.01y.
+\end{equation}
+收入减去变动成本和固定成本，得到
+\begin{align}
+\max\ \Pi(x,y)
+ &=(p_1-c_1)x+(p_2-c_2)y-F\\
+ &=144x+174y-0.01x^2-0.007xy-0.01y^2-400000,\\
+\text{s.t.}\quad &x,y\in\mathbb Z_{\ge0},\qquad p_1\ge0,\quad p_2\ge0.
+\end{align}
+交叉项系数为 $t_{12}+t_{21}=0.007$，不是二者中的某一个。
+非负售价是经济合理性约束；后面的最优点严格满足该约束。
+
+题中“每多售出一台”也可理解为第一台售价等于建议零售价。若仅将自身降价项改为
+$s_1(x-1)$、$s_2(y-1)$，等价于 $a,b$ 各增加 0.01；
+连续最优点约为 $(4735.4131,7043.1054)$，整数最优方案仍为
+$(4735,7043)$，利润变为 553758.805 美元。以下统一采用零销量截距口径。
+若允许停产免除固定成本，则停产利润为 0，仍低于本题生产方案的正利润。
+
+\subsection{求解策略}
+先放松整数约束。令 $z=(x,y)^\mathsf T$、$c=(144,174)^\mathsf T$，则
+\begin{equation}
+\Pi=c^\mathsf Tz-\tfrac12z^\mathsf TQz-F,\qquad
+Q=\begin{pmatrix}0.02&0.007\\0.007&0.02\end{pmatrix}.
+\end{equation}
+$Q$ 的特征值为 0.013、0.027，均为正，故利润严格凹。
+连续内点的一阶条件为
+\begin{equation}
+\begin{cases}0.02x+0.007y=144,\\0.007x+0.02y=174,\end{cases}
+\quad
+(x^\ast,y^\ast)=
+\left(\frac{554000}{117},\frac{824000}{117}\right).
+\end{equation}
+该点满足全部连续约束，因而是唯一连续全局最优点，也给出整数利润的上界。
+
+直接四舍五入不能一般性保证整数最优。由 $p_1\ge0$ 可得
+$0\le x\le\lfloor a/s_1\rfloor$。固定每个整数 $x$ 后，
+$y$ 的利润是严格凹的一元二次函数，其顶点为
+\begin{equation}
+\widehat y(x)=\frac{b-c_2-(t_{12}+t_{21})x}{2s_2}.
+\end{equation}
+将顶点上下取整，并投影到 $y$ 的可行整数区间，即得到该 $x$ 下的最优候选。
+枚举所有 $x$ 后选择利润最大的候选，覆盖完整整数可行域。
+本题只需枚举 33901 个 $x$，每个检查至多两个 $y$。
+
+\begin{algorithm}[H]
+\caption{条件一维枚举求整数生产方案}
+\KwIn{售价、成本、四个降价系数及固定成本}
+\KwOut{最优整数产量 $(x_I,y_I)$ 和利润 $\Pi_I$}
+初始化 $\Pi_I\gets-\infty$\;
+\For{$x=0,\ldots,\lfloor a/s_1\rfloor$}{
+ $U\gets\left\lfloor\min\{(a-s_1x)/t_{12},(b-t_{21}x)/s_2\}\right\rfloor$\;
+ \If{$U\ge0$}{
+  计算条件顶点 $\widehat y(x)$\;
+  \For{$y\in\{\lfloor\widehat y\rfloor,\lceil\widehat y\rceil\}$}{
+   $y\gets\max\{0,\min\{U,y\}\}$\;
+   \If{$\Pi(x,y)>\Pi_I$}{
+    更新 $(x_I,y_I,\Pi_I)\gets(x,y,\Pi(x,y))$\;
+   }
+  }
+ }
+}
+\Return{$(x_I,y_I,\Pi_I)$}\;
+\end{algorithm}
+
+\clearpage
+\subsection{结果验证与灵敏度}
+\begin{table}[H]\centering\small
+\caption{基准生产方案及可行性检查}
+\begin{tabularx}{\linewidth}{LYY}
+\toprule 项目 & 连续最优 & 整数最优\\\midrule
+19 英寸产量 / 台 & 4735.042735 & 4735\\
+21 英寸产量 / 台 & 7042.735043 & 7043\\
+年利润 / 美元 & 553641.025641 & 553641.025\\
+19 英寸均价 / 美元 & 270.521367 & 270.521\\
+21 英寸均价 / 美元 & 309.632479 & 309.630\\
+\bottomrule
+\end{tabularx}
+\end{table}
+整数产量均非负，两个售价均为正。利用有理数精确代入整数利润，
+并结合条件枚举的全局性与连续上界，可确认整数解全局最优；
+整数与连续最优利润相差约 0.000641 美元。
+
+选择 $a,b,F$ 三个题给参数，分别进行单参数 $\pm10\%$ 扰动，每次重新优化整数产量。
+这些变化均未使连续最优点离开可行域。结果表由实际程序输出自动生成。
+\begin{table}[H]\centering\small
+\caption{三参数单独扰动后的整数最优结果}
+\begin{tabularx}{\linewidth}{lYYYYr}
+\toprule 参数 & 扰动 & 参数值 & $x_I$ & $y_I$ & 利润 / 美元\\\midrule
+\csname @@input\endcsname generated/sensitivity.tex
+\bottomrule
+\end{tabularx}
+\end{table}
+
+为区分局部与有限扰动，另给出连续内点下的导数。令
+$D=4s_1s_2-(t_{12}+t_{21})^2=0.000351$，则
+\begin{equation}
+\frac{\partial z^\ast}{\partial a}
+=\frac{1}{D}\binom{2s_2}{-(t_{12}+t_{21})},\quad
+\frac{\partial z^\ast}{\partial b}
+=\frac{1}{D}\binom{-(t_{12}+t_{21})}{2s_1},\quad
+\frac{\partial z^\ast}{\partial F}=0.
+\end{equation}
+包络定理给出
+$\partial\Pi^\ast/\partial a=x^\ast$、
+$\partial\Pi^\ast/\partial b=y^\ast$、
+$\partial\Pi^\ast/\partial F=-1$。
+定义弹性 $E_{z_i,\theta}=(\theta/z_i^\ast)(\partial z_i^\ast/\partial\theta)$，
+$E_{\Pi,\theta}=(\theta/\Pi^\ast)(\partial\Pi^\ast/\partial\theta)$。
+\begin{table}[H]\centering\small
+\caption{连续最优点的局部导数与无量纲弹性}
+\begin{tabularx}{\linewidth}{lYYYYY}
+\toprule 参数 & $\partial x/\partial\theta$ & $\partial y/\partial\theta$
+ & $E_{x,\theta}$ & $E_{y,\theta}$ & $E_{\Pi,\theta}$\\\midrule
+\csname @@input\endcsname generated/derivatives.tex
+\bottomrule
+\end{tabularx}
+\end{table}
+售价提高使本品产量增加、另一品种产量减少；两种产品存在替代影响。
+第二种彩电基准售价的利润弹性更大，局部利润对其更敏感。
+固定成本仅平移利润，正产量条件下不改变最优产量；
+若成本提高至使生产利润低于停产收益，则需另行判断是否开工。
+整数最优产量是阶梯函数，上述导数不应解释成整数方案处处可微。
+\fig{0.95}{../../results/figures/sensitivity.png}{三参数扰动导致的最优整数利润变化}
+\FloatBarrier
+\evidence{1}{彩电生产与灵敏度分析}
+\FloatBarrier\clearpage
+
+\section{基于 KKT 条件的二次规划}
+\subsection{问题理解}
+原题给出连续变量的最大化模型，不加整数约束：
+\begin{align}
+\max\ f(x_1,x_2)&=-x_1^2-0.3x_1x_2-2x_2^2+98x_1+277x_2,\\
+x_1+x_2&\le100,\qquad x_1-2x_2\le0,\qquad x_1,x_2\ge0.
+\end{align}
+变量及目标值未指定物理单位，保留题给数值单位。
+本题既要求求出数值，也要求用 KKT 条件解释活跃约束与全局最优性。
+
+\subsection{模型建立}
+令 $x=(x_1,x_2)^\mathsf T$，将最大化 $f$ 改为最小化
+$h=-f=\tfrac12x^\mathsf TQx-c^\mathsf Tx$，其中
+\begin{equation}
+Q=\begin{pmatrix}2&0.3\\0.3&4\end{pmatrix},\
+c=\binom{98}{277},\
+A=\begin{pmatrix}1&1\\1&-2\\-1&0\\0&-1\end{pmatrix},\
+b=\begin{pmatrix}100\\0\\0\\0\end{pmatrix}.
+\end{equation}
+记 $g=Ax-b$、$\lambda=(\lambda_1,\ldots,\lambda_4)^\mathsf T$。
+$g_i\le0$ 为约束，$\lambda_i\ge0$ 为对应乘子，
+$b-Ax$ 为非负松弛量。拉格朗日函数及 KKT 条件为
+\begin{align}
+\mathcal L(x,\lambda)&=\tfrac12x^\mathsf TQx-c^\mathsf Tx+
+ \lambda^\mathsf T(Ax-b),\\
+Qx-c+A^\mathsf T\lambda&=0 &&\text{（驻点）},\\
+Ax-b&\le0 &&\text{（原始可行）},\\
+\lambda&\ge0 &&\text{（对偶可行）},\\
+\lambda_i(A_ix-b_i)&=0,\quad i=1,\ldots,4 &&\text{（互补松弛）}.
+\end{align}
+$Q$ 的顺序主子式 $2>0$、$\det Q=7.91>0$，故 $h$ 严格凸。
+点 $(10,20)$ 满足全部严格不等式，满足 Slater 条件，
+所以 KKT 条件既必要又充分，且原始最优解唯一。
+
+\subsection{求解策略}
+无约束驻点为 $(39.051833,66.321113)$，其分量和约 105.372946，
+违反第一约束。枚举活跃集 $I$，并对每个集合求解线性方程组
+\begin{equation}
+\begin{pmatrix}Q&A_I^\mathsf T\\A_I&0\end{pmatrix}
+\binom{x}{\lambda_I}=\binom{c}{b_I}.
+\end{equation}
+只有两个变量，本题的候选最优点最多需要两个线性无关活跃约束。
+检查剩余约束可行性和乘子符号，拒绝不满足 KKT 的候选点。
+最后仅第一约束活跃，将 $x_2=100-x_1$ 代入得到
+\begin{equation}
+f(x_1,100-x_1)=-2.7x_1^2+191x_1+7700.
+\end{equation}
+因此 $x_1=191/5.4=955/27$、$x_2=1745/27$。
+
+\begin{algorithm}[H]
+\caption{活跃集枚举与 KKT 检查}
+\KwIn{二次矩阵 $Q$、线性系数 $c$、约束矩阵 $A$ 与向量 $b$}
+\KwOut{满足 KKT 的唯一最优解及乘子}
+\For{每个大小为 $0,1,2$ 的活跃约束集合 $I$}{
+ 构造块线性方程，非活跃约束乘子置零\;
+ \If{系数矩阵可逆}{
+  求解 $(x,\lambda_I)$\;
+  \If{$Ax\le b$ 且 $\lambda_I\ge0$}{
+   保存候选，复核驻点残差与互补松弛残差\;
+  }
+ }
+}
+用独立 SLSQP 求解器对照解和目标值\;
+\Return{通过全部检查的候选点}\;
+\end{algorithm}
+
+\subsection{结果验证}
+\begin{equation}
+x^\ast=\left(\frac{955}{27},\frac{1745}{27}\right)
+\approx(35.370370370,64.629629630),\quad
+f^\ast=\frac{598205}{54}\approx11077.870370370.
+\end{equation}
+\begin{table}[H]\centering\small
+\caption{KKT 约束及乘子检查}
+\begin{tabularx}{\linewidth}{LYY}
+\toprule 约束（均按 $g_i\le0$） & 松弛量 $-g_i(x^\ast)$ & 乘子\\\midrule
+$x_1+x_2-100$ & 0 & $425/54\approx7.870370370$\\
+$x_1-2x_2$ & $845/9\approx93.888888889$ & 0\\
+$-x_1$ & $955/27\approx35.370370370$ & 0\\
+$-x_2$ & $1745/27\approx64.629629630$ & 0\\
+\bottomrule
+\end{tabularx}
+\end{table}
+精确代入有
+$98-2x_1^\ast-0.3x_2^\ast=\lambda_1$、
+$277-0.3x_1^\ast-4x_2^\ast=\lambda_1$；
+其他乘子为零，所有 KKT 条件成立。
+浮点计算中的约 $10^{-14}$ 级约束或驻点误差视为舍入误差，而不是实际违约。
+
+独立 SLSQP 与活跃集结果一致。进一步把可行域看作顶点
+$(0,0)$、$(200/3,100/3)$、$(0,100)$ 形成的三角形，
+对三条边分别作一维有界优化，没有得到更高目标值。
+理论严格凸性和精确 KKT 代入提供全局性证明，数值对照用于排查程序错误。
+\FloatBarrier
+\evidence{2}{二次规划}
+\FloatBarrier
+
+\section{最小费用旅行路线}
+\subsection{问题理解}
+从 $v_1$ 出发到 $v_8$，边旁数字表示费用，沿箭头方向行进。
+无须访问所有地点，也无须回到起点，因此这是有向最短路，而不是旅行商问题。
+原题未指定币种，结果统一使用题给费用单位。原图见图~\ref{fig:original}。
+\begin{figure}[H]\centering
+\includegraphics[width=0.98\linewidth]{assets/original_graph.png}
+\caption{原始作业嵌入的有向交通路线图}\label{fig:original}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{从原图读取的 16 条有向边}
+\begin{tabularx}{\linewidth}{YYYY}
+\toprule 有向边 & 费用 & 有向边 & 费用\\\midrule
+$v_1\to v_2$ & 6 & $v_6\to v_5$ & 10\\
+$v_1\to v_3$ & 3 & $v_5\to v_6$ & 4\\
+$v_1\to v_4$ & 1 & $v_5\to v_7$ & 3\\
+$v_3\to v_2$ & 2 & $v_6\to v_7$ & 2\\
+$v_3\to v_4$ & 2 & $v_5\to v_8$ & 6\\
+$v_2\to v_5$ & 1 & $v_7\to v_8$ & 4\\
+$v_5\to v_4$ & 6 & $v_9\to v_5$ & 2\\
+$v_4\to v_6$ & 10 & $v_9\to v_8$ & 3\\
+\bottomrule
+\end{tabularx}
+\end{table}
+$v_5$ 与 $v_6$ 间的反向边费用不同；上方的费用 2 对应
+$v_9\to v_5$，不能反读为 $v_5\to v_9$。
+\FloatBarrier
+
+\subsection{模型建立}
+令 $V=\{v_1,\ldots,v_9\}$、$E$ 为表中的有向边集合，$w_{ij}>0$
+为边费用，$z_{ij}\in\{0,1\}$ 表示是否选择该边。
+单位流模型为
+\begin{align}
+\min\ C&=\sum_{(i,j)\in E}w_{ij}z_{ij},\\
+\sum_{j:(i,j)\in E}z_{ij}-\sum_{j:(j,i)\in E}z_{ji}
+&=\begin{cases}1,&i=v_1,\\-1,&i=v_8,\\0,&\text{其他节点},\end{cases}\\
+z_{ij}&\in\{0,1\},\qquad(i,j)\in E.
+\end{align}
+流守恒使选择的边包含一条起点至终点的路径；虽然约束形式允许额外环路，
+所有费用均为正，删除任何环路都会严格降低费用，故最优解不含多余环路。
+
+\subsection{求解策略}
+使用 NetworkX 的 Dijkstra 实现求主结果，不另写未经检验的图算法。
+用 $d(v)$ 表示当前最小费用估计、$\mathrm{pred}(v)$ 表示前驱。
+非负边权保证每次取出未确定节点中 $d$ 最小的点时，其距离即可确定。
+堆实现的时间复杂度为 $O((|V|+|E|)\log|V|)$。
+本题仅 9 个点、16 条边，还可枚举全部简单路径作为对照。
+
+\begin{algorithm}[H]
+\caption{Dijkstra 最小费用路线}
+\KwIn{有向图 $G=(V,E)$、非负边费用 $w$、起点 $s$、终点 $t$}
+\KwOut{最小费用 $d(t)$ 及从 $s$ 到 $t$ 的路径}
+令 $d(s)\gets0$，其他距离为 $+\infty$，将 $(0,s)$ 加入最小堆\;
+\While{堆不为空}{
+ 弹出距离最小的 $(\delta,u)$\;
+ \If{$\delta=d(u)$}{
+  \For{每条出边 $(u,v)$}{
+   \If{$d(u)+w_{uv}<d(v)$}{
+    $d(v)\gets d(u)+w_{uv}$，$\mathrm{pred}(v)\gets u$\;
+    将 $(d(v),v)$ 加入堆\;
+   }
+  }
+ }
+}
+\If{$d(t)=+\infty$}{\Return{终点不可达}\;}
+沿前驱从 $t$ 回溯至 $s$，逆序得到路径\;
+\Return{$d(t)$ 及路径}\;
+\end{algorithm}
+
+\subsection{结果验证}
+唯一最优路线为
+\begin{equation}
+v_1\longrightarrow v_3\longrightarrow v_2
+\longrightarrow v_5\longrightarrow v_8,\qquad
+C^\ast=3+2+1+6=12.
+\end{equation}
+\begin{table}[H]\centering\small
+\caption{最优路线逐段检查}
+\begin{tabularx}{\linewidth}{LYY}
+\toprule 路段 & 本段费用 & 累计费用\\\midrule
+$v_1\to v_3$ & 3 & 3\\
+$v_3\to v_2$ & 2 & 5\\
+$v_2\to v_5$ & 1 & 6\\
+$v_5\to v_8$ & 6 & 12\\\bottomrule
+\end{tabularx}
+\end{table}
+\begin{table}[H]\centering\small
+\caption{从起点至各节点的最短费用}
+\begin{tabularx}{\linewidth}{*{10}{Y}}
+\toprule 节点 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\\midrule
+距离 & 0 & 5 & 3 & 1 & 6 & 10 & 9 & 12 & $\infty$\\\bottomrule
+\end{tabularx}
+\end{table}
+各段方向与原图一致，没有重复节点。枚举所有 14 条从 $v_1$ 到 $v_8$
+的简单路径，最低费用同为 12，且仅上述一条达到最优。
+独立 Bellman--Ford 算法也得到 12。
+
+还可把表中的有限距离作为势函数：对所有起点可达的边，
+$d(v)-d(u)\le w_{uv}$。将一条起终点路径的这些不等式累加，
+得到任意路径费用至少为 $d(v_8)-d(v_1)=12$；本方案达到此下界，
+因此全局最优。$v_9$ 从 $v_1$ 不可达，不影响这项证书。
+\fig{1}{../../results/figures/shortest_path.png}{按原图重绘的路线结果图，红色边为最优路径（非截图）}
+\FloatBarrier
+\evidence{3}{最短路线}
+\FloatBarrier
+
+\section{复现与证据说明}
+所有输入集中在 \texttt{results/data/inputs.json}，结果由同一求解程序生成。
+运行环境为：\input{generated/environment.tex}。
+第一题的整数最优性依靠全范围条件枚举和连续上界；第二题依靠精确 KKT
+与独立数值求解；第三题依靠路径穷举、另一种最短路算法及距离下界证书。
+回归校验还包括灵敏度有限差分、固定成本平移性质、并列最短路线及反向图检查。
+
+运行日志记录了本项目实际执行时的命令、时间及退出状态；
+本报告没有引用其他项目的历史记录。
+三题结果部分的真实终端截图由本人实际运行程序后截取，
+均保留执行命令、完整相关输出及运行结束后的提示符。
+截图中的数值与结果表及既有文本日志一致；截图与既有日志属于不同次运行，
+不将二者描述为同一次运行。截图未显示运行时间，不据文件时间推断实际执行时间。
+完整校验记录如下。
+\lstinputlisting[language={},numbers=none,basicstyle=\ttfamily\fontsize{8.3}{10.5}\linespread{1}\selectfont]{../../results/logs/verification.txt}
+
+\clearpage\appendix
+\ctexset{section={name={附录,},number=\Alph{section}}}
+\section{核心求解完整程序}
+以下直接引用项目中的实际源文件，没有另存一套代码。
+\lstinputlisting{../../src/solve.py}
+\clearpage
+\section{独立验证完整程序}
+\lstinputlisting{../../src/verify.py}
+\clearpage
+\section{材料生成与打包程序}
+\subsection{材料与日志生成}
+\lstinputlisting{../../scripts/make_materials.py}
+\subsection{提交包生成与完整性检查}
+\lstinputlisting{../../scripts/package_submission.py}
+\end{document}

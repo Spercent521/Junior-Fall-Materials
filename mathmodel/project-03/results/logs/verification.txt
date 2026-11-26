@@ -1,0 +1,15 @@
+Run time (Asia/Shanghai): 2026-11-16T18:45:32+08:00
+$ .venv/bin/python src/verify.py
+test_graph_bellman_ford_and_certificate (__main__.AssignmentChecks.test_graph_bellman_ford_and_certificate) ... ok
+test_graph_unreachable_and_tie_cases (__main__.AssignmentChecks.test_graph_unreachable_and_tie_cases) ... ok
+test_production_exact_bound (__main__.AssignmentChecks.test_production_exact_bound) ... ok
+test_qp_all_polygon_edges (__main__.AssignmentChecks.test_qp_all_polygon_edges) ... ok
+test_qp_exact_kkt (__main__.AssignmentChecks.test_qp_exact_kkt) ... ok
+test_sensitivity_derivatives (__main__.AssignmentChecks.test_sensitivity_derivatives) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.955s
+
+OK
+
+Exit status: 0

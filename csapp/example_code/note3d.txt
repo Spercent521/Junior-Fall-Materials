@@ -1,0 +1,12 @@
+gcc -mmmx m2x.c -o m2x
+./m2x
+gcc -c -mmmx m2x.c
+objdump -d m2x.o > m2x.o.txt
+
+gcc -msse s2e.c -o s2e
+./s2e
+gcc -c -msse s2e.c -o s2e.o
+objdump -d s2e.o > s2e.o.txt
+
+gcc -c -msse2 s2e.c -o s2e2.o
+objdump -d s2e2.o > s2e2.o.txt

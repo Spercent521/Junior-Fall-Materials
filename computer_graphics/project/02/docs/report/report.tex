@@ -1,0 +1,323 @@
+\documentclass[UTF8,a4paper,12pt]{ctexart}
+\usepackage[left=2.5cm,right=2.5cm,top=2.45cm,bottom=2.45cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,longtable,graphicx,xcolor,listings,fancyhdr,needspace}
+\usepackage{hyperref}
+\usepackage{xurl}
+\setmainfont{Times New Roman}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.3em}
+\linespread{1.25}
+\setlength{\headheight}{14pt}
+\definecolor{codegray}{RGB}{85,90,100}
+\lstset{
+  language=C++,basicstyle=\fontsize{9}{11}\selectfont\ttfamily,
+  keywordstyle=\color{blue!60!black},commentstyle=\color{codegray},
+  numbers=left,numberstyle=\tiny\color{codegray},numbersep=6pt,
+  frame=single,rulecolor=\color{black!20},breaklines=true,
+  columns=fullflexible,showstringspaces=false,tabsize=4,
+  aboveskip=0.6em,belowskip=0.6em
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\ctexset{section={format=\Large\heiti\raggedright},
+         subsection={format=\large\heiti\raggedright}}
+\newcommand{\I}[1]{I_{#1}}
+\newcommand{\codefile}[2]{\Needspace{5\baselineskip}\subsection{#1}\lstinputlisting{#2}}
+\newcommand{\buildfile}[1]{\par\noindent\begin{minipage}{\textwidth}
+\lstinputlisting[title={\small\ttfamily #1}]{../../src/#1}
+\end{minipage}\par}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{0.45cm}
+\includegraphics[width=3.6cm]{assets/cug-emblem.png}\par
+\vspace{0.45cm}
+{\heiti\zihao{2} 中国地质大学（武汉）\par}
+\vspace{0.85cm}
+{\heiti\zihao{1} 计算机图形学实验报告\par}
+\vfill
+{\heiti\zihao{3} 实验二\quad 二维图形变换与观察\par}
+\vspace{0.45cm}
+{\zihao{4} Sutherland--Hodgman 多边形裁剪（T6.15）\par}
+\vspace{1.3cm}
+\begin{tabular}{@{}rl@{}}
+\heiti 姓名： & 孙泽龙\\[0.4cm]
+\heiti 学号： & 20241003223\\[0.4cm]
+\heiti 班级： & 191242\\
+\end{tabular}
+\vfill
+\end{titlepage}
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{实验目的}
+针对教材 p172 T6.15，自行实现 Sutherland--Hodgman 算法，
+理解多边形逐边裁剪中顶点表的传递过程，
+依次给出每条窗口边界对应的输入顶点、输出顶点与图形，
+再用独立坐标计算和实际 OpenGL 显示验证结果。
+
+\section{实验原理}
+\subsection{题目数据与表示}
+原始要求内嵌题图如图~\ref{fig:assignment}。多边形按下列顺序闭合：
+\[
+ A(4,1),\quad B(5,4),\quad C(8,1),\quad D(6,8),\quad E(1,5).
+\]
+矩形窗口为
+$W=\{(x,y)\mid 2\le x\le6,\;2\le y\le6\}$。
+程序用有序顶点数组表示多边形，数组末点自动连回首点，
+不在数组中重复存储首点。本报告采用左、下、右、上的处理顺序；
+这是实现约定，原始要求没有指定完整顺序。
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.43\textwidth]{assets/assignment-t6-15.png}
+\caption{原始要求中的 T6.15 题图，直接提取自 DOCX}
+\label{fig:assignment}
+\end{figure}
+
+\subsection{逐边裁剪及四种输出规则}
+每次仅用一条窗口边界及其延长线裁剪当前多边形，
+把包含窗口的一侧称为可见侧。设当前有向边为 $S\to P$，
+两端点与裁剪线的交点为 $I$。四种输出规则见表~\ref{tab:rules}。
+一轮结束后，将输出数组作为下一轮输入，而不是重复裁剪原始数组。
+\begin{table}[htbp]
+\centering
+\caption{一条有向边的顶点输出规则}
+\label{tab:rules}
+\begin{tabularx}{\textwidth}{ccX}
+\toprule
+$S$ & $P$ & 按顺序加入输出数组的顶点\\
+\midrule
+内 & 内 & $P$\\
+内 & 外 & 交点 $I$\\
+外 & 内 & 交点 $I$，然后 $P$\\
+外 & 外 & 无\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+对一般窗口 $[L,R]\times[B,T]$，四条边的带符号距离分别为
+\[
+\begin{aligned}
+ d_{\rm left}(P)&=P_x-L,& d_{\rm bottom}(P)&=P_y-B,\\
+ d_{\rm right}(P)&=R-P_x,& d_{\rm top}(P)&=T-P_y.
+\end{aligned}
+\]
+令 $d(P)\ge0$ 表示可见，边界点也属于可见侧。
+实现中使用 $10^{-9}$ 的判定容差，交点保留双精度坐标，
+不将非整数交点提前取整。求交参数限制到 $[0,1]$，
+避免容差分类使交点外推到原线段以外。
+
+\subsection{交点公式与手算}
+令 $I=S+t(P-S)$。由于 $d$ 对线段参数为一次函数，
+\[
+ d(I)=(1-t)d(S)+td(P)=0,
+ \qquad t=\frac{d(S)}{d(S)-d(P)}.
+\]
+仅在端点内外状态不同时求交；同侧平行边按规则保留或舍弃。
+若交点与已有端点重合，沿用端点名称并去除相邻重复顶点。
+例如 $EA=(1,5)+t(3,-4)$，令 $x=2$，
+得 $t=1/3$、$\I1=(2,11/3)$。
+对上边界，$D\I2=(6,8)+t(-4,-12/5)$，
+令 $y=6$，得 $t=5/6$、$\I9=(8/3,6)$。
+全部新增交点见表~\ref{tab:intersections}。
+\begin{table}[htbp]
+\centering
+\caption{按实际求交次序命名的交点}
+\label{tab:intersections}
+\begin{tabularx}{\textwidth}{cllX}
+\toprule
+点名 & 处理边界 & 当前输入边 & 手算坐标\\
+\midrule
+$\I1$ & $x=2$ & $EA$ & $(2,11/3)$\\
+$\I2$ & $x=2$ & $DE$ & $(2,28/5)$\\
+$\I3$ & $y=2$ & $\I1 A$ & $(13/4,2)$\\
+$\I4$ & $y=2$ & $AB$ & $(13/3,2)$\\
+$\I5$ & $y=2$ & $BC$ & $(7,2)$\\
+$\I6$ & $y=2$ & $CD$ & $(54/7,2)$\\
+$\I7$ & $x=6$ & $B\I5$ & $(6,3)$\\
+$\I8$ & $y=6$ & $\I7D$ & $(6,6)$\\
+$\I9$ & $y=6$ & $D\I2$ & $(8/3,6)$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{四轮输入与输出}
+按原文过程示意，表~\ref{tab:stages} 列出四轮有序顶点，
+图~\ref{fig:left} 至图~\ref{fig:top} 给出结果。
+程序从输入末点到首点扫描，循环移位不改变闭合轮廓。
+\begin{table}[htbp]
+\centering
+\small
+\caption{T6.15 每次裁剪对应的顶点表}
+\label{tab:stages}
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+裁剪线 & 输入顶点 & 输出顶点\\
+\midrule
+$x=2$ & $A\,B\,C\,D\,E$ &
+ $\I1\,A\,B\,C\,D\,\I2$\\[0.4em]
+$y=2$ & $\I1\,A\,B\,C\,D\,\I2$ &
+ $\I1\,\I3\,\I4\,B\,\I5\,\I6\,D\,\I2$\\[0.4em]
+$x=6$ & $\I1\,\I3\,\I4\,B\,\I5\,\I6\,D\,\I2$ &
+ $\I1\,\I3\,\I4\,B\,\I7\,D\,\I2$\\[0.4em]
+$y=6$ & $\I1\,\I3\,\I4\,B\,\I7\,D\,\I2$ &
+ $\I1\,\I3\,\I4\,B\,\I7\,\I8\,\I9\,\I2$\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+左边界处理 $E\to A$ 时为外到内，输出 $\I1,A$；
+$D\to E$ 为内到外，仅输出 $\I2$。
+下边界去掉 $A$、$C$ 所在的窗外部分，并加入 $\I3$ 至 $\I6$。
+右边界在 $B\to\I5$ 处生成 $\I7$，
+而 $\I6\to D$ 的交点正好是 $D=(6,8)$，不能给它再造一个重合新点。
+最后上边界用 $\I8$、$\I9$ 替换窗外的 $D$，
+得到八顶点结果。
+
+该算法对矩形等凸裁剪窗口可逐半平面处理。
+本题输出为单一连通轮廓；一般凹多边形裁后若分裂，
+单一顶点列可能含边界上的连接段，不应将其当作多个独立轮廓。
+
+\section{实验步骤及源码}
+\subsection{环境与组织}
+本次在 macOS 26.6.2、arm64、Apple Clang 21.0.0 下使用 C++17，
+链接系统 OpenGL 与 GLUT 框架。Windows 示例的头文件改为
+\texttt{GLUT/glut.h}，不使用 \texttt{Windows.h} 及其颜色类型。
+编译保留 \texttt{-Wall -Wextra -Wpedantic}，
+仅抑制课程旧 OpenGL 接口的弃用提示。
+
+正式程序位于 \path{src/part4-task/01-sutherland-hodgman}，
+裁剪算法和显示辅助位于 \path{src/common}，
+多边形数值测试由 \path{src/verification} 的 \texttt{polygon} 分组执行。
+报告和图片只维护在 \path{docs/report}。
+题图直接来自原始 DOCX，校徽沿用第一项目。
+
+\subsection{关键实现}
+\texttt{clipBoundary} 接收输入顶点列、矩形和一条边界，
+返回本轮输入、输出及逐边事件。
+它从末点开始，逐个读入下一点，计算两个带符号距离，
+按四种规则输出，并保留可核查的顶点名称。
+\texttt{clipStages} 顺次调用四次，将前一轮输出传入下一轮。
+几何计算不依赖 OpenGL，因此可以在无图形窗口的测试中核对。
+代码中两个距离分别生成内外标志 \texttt{si}、\texttt{pi}；
+仅在 \texttt{si != pi} 时按前述参数公式求交，
+然后在 \texttt{pi} 为真时输出当前端点。
+完整实现由附录直接读取实际源码，不另维护一份正文代码副本。
+
+显示层将输入和输出放在同一窗口的左右视区，
+以绿色矩形表示窗口、红色直线表示当前裁剪线，
+蓝色显示当前轮廓，灰色保留上一轮轮廓供比较。
+顶点标注和有序坐标表都来自算法返回的数据，
+没有另建一套仅用于画图的结果。
+图形使用点和线框显示；OpenGL 只负责显示，
+没有调用其裁剪功能替代手写算法。
+
+\subsection{编译、运行与证据获取}
+在项目根目录执行：
+\begin{lstlisting}[language=bash,numbers=none]
+make -C src/part4-task/01-sutherland-hodgman
+make -C src/part4-task/01-sutherland-hodgman check
+make -C src/part4-task/01-sutherland-hodgman check-window
+make -C src/part4-task/01-sutherland-hodgman run
+\end{lstlisting}
+窗口内用 \texttt{1} 至 \texttt{4} 选择四轮，
+\texttt{0} 看原图与最终结果；
+\texttt{n}/空格和 \texttt{p} 分别前进和后退，
+\texttt{r} 复位，\texttt{q} 或 Esc 退出。
+该目录的 \texttt{make trace} 输出逐边内外分类和顶点表。
+
+\texttt{make evidence} 分别真实运行四轮，
+读取 OpenGL 帧缓冲为 PPM，再无损转换成 PNG。
+本文四张结果图均来自这一流程，不是重新绘制的示意图，
+也不声称是带操作系统标题栏的桌面截屏。
+报告用 \texttt{make report} 编译，源码包的根目录 README 提供完整复现入口。
+
+\section{实验结果及分析}
+\subsection{T6.15 逐轮运行结果}
+图~\ref{fig:left} 至图~\ref{fig:top} 分别对应表~\ref{tab:stages}
+的四轮。左侧为本轮输入，右侧为输出；
+图中 \texttt{I1} 对应 $\I1$，底部坐标表按列读取。
+中间轮廓可能超出尚未处理的边界，不能提前按整个矩形裁剪。
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.80\textwidth]{assets/stage-1.png}
+\caption{左边界 $x=2$：五个输入顶点输出为六个顶点，新增 $\I1$、$\I2$}
+\label{fig:left}
+\vspace{0.3cm}
+\includegraphics[width=0.80\textwidth]{assets/stage-2.png}
+\caption{下边界 $y=2$：六个输入顶点输出为八个顶点，新增四个交点}
+\label{fig:bottom}
+\end{figure}
+\begin{figure}[p]
+\centering
+\includegraphics[width=0.96\textwidth]{assets/stage-3.png}
+\caption{右边界 $x=6$：输出七个顶点，$\I7=(6,3)$，边界点 $D$ 只保留一次}
+\label{fig:right}
+\vspace{0.5cm}
+\includegraphics[width=0.96\textwidth]{assets/stage-4.png}
+\caption{上边界 $y=6$：最终输出八个顶点，$\I8$、$\I9$ 替换窗外的 $D$}
+\label{fig:top}
+\end{figure}
+\clearpage
+
+\subsection{数值核对与窗口检查}
+2026 年 11 月 17 日在第二项目执行数值和窗口验证。
+原始文本记录保存在 \path{docs/results}。
+多边形测试分组通过 22\,585 项断言。
+四轮输出顶点数分别为 6、8、7、8；
+各点坐标与表~\ref{tab:intersections} 中独立手算分数逐项一致，
+比较容差为 $10^{-8}$。
+对最终轮廓使用鞋带公式
+\[
+ A=\frac12\sum_{i=0}^{n-1}
+ (x_i y_{(i+1)\bmod n}-y_i x_{(i+1)\bmod n})
+ =\frac{1519}{120}\approx12.658333333.
+\]
+面积小于窗口面积 16，且方向与原多边形一致。
+面积一致本身不能证明轮廓正确，
+因此另用独立奇偶包含判定检查 22\,495 个非边界采样点：
+输出轮廓包含某点，当且仅当原多边形和窗口都包含该点。
+
+边界测试包括空数组、完全在外、包围窗口、重合首尾点、
+窗口边上顶点、单点接触、整边接触和反向顶点顺序。
+再次裁剪最终结果后顶点不变；
+反向输入的有向面积符号翻转，绝对值不变。
+这些测试与逐轮有理数核对互为补充，不能取代对所有输入的数学证明。
+
+实际窗口检查创建兼容 OpenGL 上下文，
+分别按宽窗口和窄窗口请求运行，检查左右视区均有蓝色几何像素且无 GL 错误。
+本机实际尺寸为 $1180\times760$ 与 $760\times775$；
+窄窗口原请求高度 1000，被桌面可用高度限制，
+故不将请求尺寸当成实测尺寸。
+四轮画面均已读取并检查，未发现顶点表被裁切或图形拉伸。
+上述检查验证实际渲染及给定尺寸下的布局，不据此推断人工交互已经验证。
+结合四轮有序顶点、精确交点和独立包含测试，
+本题最终轮廓与原多边形在矩形窗口内的可见区域一致。
+
+\clearpage
+\appendix
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
+\section{完整源码与构建配置}
+下列内容由 \texttt{lstinputlisting} 直接引用本项目真实文件。
+附录仅列出 T6.15 正式程序及其必要依赖、构建规则；
+共享几何文件仅展示本题使用的数据结构、辅助函数和输入数据，
+省略无关定义，行号保留源码位置。提交包保留完整实际文件，
+无需从报告复制代码即可编译。
+\subsection{几何数据与本题输入}
+\lstinputlisting[firstline=1,lastline=10]{../../src/common/geometry.hpp}
+\lstinputlisting[firstline=12,lastline=54,firstnumber=12]{../../src/common/geometry.hpp}
+\lstinputlisting[firstline=103,lastline=107,firstnumber=103]{../../src/common/geometry.hpp}
+\codefile{多边形逐边裁剪}{../../src/common/polygon_clip.hpp}
+\codefile{窗口与帧缓冲辅助}{../../src/common/ui.hpp}
+\codefile{T6.15 正式程序}{../../src/part4-task/01-sutherland-hodgman/main.cpp}
+\lstset{language=make}
+\codefile{公共构建规则}{../../src/common/program.mk}
+\subsection{正式程序的 Makefile}
+\buildfile{part4-task/01-sutherland-hodgman/Makefile}
+\end{document}

@@ -1,0 +1,9 @@
+/Applications/Xcode.app/Contents/Developer/usr/bin/make -C src/verification check
+mkdir -p build
+xcrun clang++ -std=c++17 -Wall -Wextra -Wpedantic -O2 main.cpp -o build/test
+./build/test all
+PASS matrices: hand points, pivot, direction, frame, viewport, inverse
+PASS polygons: stage counts 6,8,7,8; rational vertices; 22495 membership samples; signed area=12.6583
+PASS lines: 12 fixed cases, 2000 deterministic random cases per algorithm; polyline disconnection; midpoint tolerance=1e-7 world units
+PASS WA attempt: 2 components, area=6; containment/disjoint; 10000 membership samples; degeneracies explicitly unsupported
+PASS total assertions=42273

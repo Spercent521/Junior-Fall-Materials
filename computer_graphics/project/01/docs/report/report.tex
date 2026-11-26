@@ -1,0 +1,303 @@
+\documentclass[UTF8,a4paper,12pt]{ctexart}
+\usepackage[left=2.5cm,right=2.5cm,top=2.45cm,bottom=2.45cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,graphicx,xcolor,listings,fancyhdr,lastpage}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.35em}
+\linespread{1.25}
+\definecolor{codebg}{RGB}{247,248,250}
+\definecolor{codegray}{RGB}{90,95,105}
+\lstset{
+  language=C++, backgroundcolor=\color{codebg}, basicstyle=\small\ttfamily,
+  keywordstyle=\color{blue!65!black}, commentstyle=\color{codegray},
+  numbers=left, numberstyle=\tiny\color{codegray}, frame=single,
+  rulecolor=\color{black!15}, breaklines=true, columns=fullflexible,
+  showstringspaces=false
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\ctexset{section={format=\Large\heiti\raggedright}}
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{0.45cm}
+\includegraphics[width=3.6cm]{assets/cug-emblem.png}\par
+\vspace{0.45cm}
+{\heiti\zihao{2} 中国地质大学（武汉）\par}
+\vspace{0.85cm}
+{\heiti\zihao{1} 计算机图形学实验报告\par}
+\vfill
+\begin{minipage}{0.82\textwidth}
+\centering
+\begin{tabular}{@{}rl@{}}
+\heiti 实验题目： &
+\mbox{中点 Bresenham 算法绘制抛物线（$y^2=100x$）}\\[0.65cm]
+\heiti 姓名： & 孙泽龙\\[0.35cm]
+\heiti 学号： & 20241003223\\[0.35cm]
+\heiti 班级： & 191242\\
+\end{tabular}
+\end{minipage}
+\vfill
+{\zihao{4} 2026 年 11 月\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{实验目的}
+本实验参照第一象限椭圆弧段的中点 Bresenham 算法，
+推导抛物线 $y^2=100x$ 的绘制方法，并用 OpenGL 逐点显示结果。
+重点是根据斜率确定步进方向，用中点判别式选择像素，
+再把判别式改写成整数递推，避免每生成一个点都重新求解曲线方程。
+最后通过点列测试和运行窗口检查推导与程序是否一致。
+
+\section{实验原理}
+\subsection{曲线与对称性}
+将曲线写成隐式函数
+\[
+ F(x,y)=y^2-100x=0.
+\]
+曲线开口向右，并关于 $x$ 轴对称。因此只需计算第一象限的像素，
+再将每个点 $(x,y)$ 映射为 $(x,-y)$，即可得到完整图形。
+
+\subsection{斜率分区}
+对曲线求导可得
+\[
+ 2y\frac{\mathrm{d}y}{\mathrm{d}x}=100,\qquad
+ \frac{\mathrm{d}y}{\mathrm{d}x}=\frac{50}{y}.
+\]
+当 $0<y<50$ 时，斜率大于 $1$，适合每次增加 $y$；
+在原点处切线为竖直方向，也归入这一区域。
+当 $y>50$ 时，斜率小于 $1$，适合每次增加 $x$。
+令斜率等于 $1$，得到准确分界点 $(25,50)$，程序将该点划入第二区域。
+这与椭圆弧段中按斜率选择主步进方向的思想一致：陡段逐行选点，
+平段逐列选点，不能从顶点开始始终只增加 $x$。
+
+\subsection{第一区域的中点判别}
+设当前像素为 $(x,y)$。当 $y$ 增加 1 时，候选点为
+\[
+ N=(x,y+1),\qquad NE=(x+1,y+1).
+\]
+取两候选点之间的中点
+$M_1=(x+\frac12,y+1)$，计算
+\[
+ d_1=F(M_1)=(y+1)^2-100\left(x+\frac12\right).
+\]
+在固定的下一行 $y+1$ 上，曲线横坐标为 $(y+1)^2/100$。
+若 $d_1<0$，该横坐标小于 $x+\frac12$，故选择 $N$；
+否则选择 $NE$。等于零时两者等距，约定选择 $NE$。
+初始点为 $(0,0)$，因此
+\[
+ d_{1,0}=1-50=-49.
+\]
+下面所有增量中的 $x,y$ 均指更新前的当前点。选择 $N$ 后，
+下一次中点为 $(x+\frac12,y+2)$，所以
+\[
+ \Delta_N=(y+2)^2-(y+1)^2=2y+3.
+\]
+选择 $NE$ 后，中点的横坐标还要增加 $1$，故
+\[
+ \Delta_{NE}=2y+3-100=2y-97.
+\]
+每步先按旧坐标更新判别参数，再更新像素坐标。
+循环在 $y=50$ 处交给第二区域，此时计算得到 $(x,y)=(25,50)$。
+
+\subsection{第二区域的中点判别}
+在第二区域中，每次增加 $x$，候选点为
+\[
+ E=(x+1,y),\qquad NE=(x+1,y+1).
+\]
+两候选点之间的中点为
+$M_2=(x+1,y+\frac12)$。定义
+\[
+ d_2=\left(y+\frac12\right)^2-100(x+1).
+\]
+当 $d_2<0$ 时，中点低于曲线，选择 $NE$；否则选择 $E$。
+取整数判别参数 $D_2=4d_2$，消去分数，得到
+\[
+ D_2=(2y+1)^2-400(x+1).
+\]
+在 $(25,50)$ 处重新初始化，不能沿用第一区域的判别值：
+\[
+ D_{2,0}=101^2-400\times26=-199.
+\]
+选择 $E$ 后，下一次中点的横坐标增加 $1$，纵坐标不变，因此
+\[
+ \Delta_E=-400.
+\]
+选择 $NE$ 后，下一次中点为 $(x+2,y+\frac32)$，所以
+\begin{align*}
+ \Delta_{NE}
+ &=4\left[\left(y+\frac32\right)^2-
+             \left(y+\frac12\right)^2-100\right]\\
+ &=8y-392.
+\end{align*}
+上述 $y$ 仍为更新前的值，程序应先执行
+\texttt{d2 += 8*y - 392}，再执行 \texttt{++y}。
+当 $D_2=0$ 时约定选择 $E$。
+
+\subsection{算法边界与计算量}
+第一区域输出 $y=0,\ldots,49$；第二区域先输出 $(25,50)$，
+再逐列推进至 $x=260$，两个区域不重复输出交界点。
+显示点列时补上各点的对称点 $(x,-y)$，原点只绘制一次。
+终止条件是本次窗口演示指定的有限范围，不是抛物线自身存在终点。
+两个循环的判断与更新均为整数加减运算；平方运算仅出现在分区初始化。
+若生成 $n$ 个第一象限点，时间复杂度为 $O(n)$。
+本实现缓存点列以供重复绘制，占用 $O(n)$ 空间；
+若边生成边输出，算法本身只需 $O(1)$ 工作空间。
+
+\section{实验步骤与源码}
+\subsection{实验环境}
+\begin{table}[htbp]
+\centering
+\caption{实验环境}
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+项目 & 配置\\
+\midrule
+操作系统 & macOS 26.6.2，Apple M1，arm64\\
+编译器 & Apple Clang 21.0.0，C++17\\
+图形接口 & OpenGL 2.1 兼容上下文、GLUT、GLU\\
+构建方式 & 源码目录 Makefile；报告位于 \texttt{docs/report}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{实现流程}
+算法实现位于 \texttt{parabola.hpp}。
+函数 \texttt{firstQuadrant} 返回整数坐标点列，不依赖 OpenGL。
+\texttt{main.cpp} 负责初始化窗口、设置二维投影，并以
+\texttt{GL\_POINTS} 输出这些点及其关于 $x$ 轴的对称点。
+坐标轴作为辅助参照使用线图元，抛物线本身没有使用线图元。
+
+绘制时由二维投影把数学坐标映射到屏幕，不另外对点坐标乘固定倍数。
+曲线范围为 $0\leq x\leq260$，离散点最大纵坐标为 $161$；
+投影至少包含 $[-30,290]\times[-180,180]$。
+窗口改变尺寸时，令每个屏幕像素对应的世界坐标长度为
+\[
+ s=\max\left(\frac{320}{w},\frac{360}{h}\right),
+\]
+以 $(130,0)$ 为视图中心，投影宽高分别为 $ws,hs$。
+这样可保持两坐标轴的单位比例一致，也不会在宽窄窗口中裁去曲线。
+
+\noindent\begin{minipage}{\textwidth}
+复现实验时，先进入项目下的
+\texttt{src/part4-task/01-parabola-bresenham} 目录，依次执行：
+\begin{lstlisting}[language=bash,numbers=none]
+make
+make check
+make check-window
+make run
+\end{lstlisting}
+\end{minipage}
+
+其中 \texttt{check} 核验点列，\texttt{check-window} 自动检查两种窗口；
+\texttt{run} 保留运行窗口，按 Esc 或 q 退出。
+
+\subsection{关键源码}
+以下函数与前述两个分区的判别式逐项对应。完整窗口程序及算法文件见附录。
+\lstinputlisting[firstline=13,lastline=44,basicstyle=\footnotesize\ttfamily,lineskip=-1pt]{../../src/part4-task/01-parabola-bresenham/parabola.hpp}
+
+\section{实验结果与分析}
+\subsection{逐点验证与误差}
+2026 年 11 月 15 日执行 \texttt{make check}，第一象限共生成
+286 个点，补齐对称分支后共有 571 个不同坐标点。
+测试程序独立使用解析式作参照：第一区域逐行比较
+$x_{\mathrm{ref}}=\lfloor y^2/100+0.5\rfloor$；
+第二区域逐列比较
+$y_{\mathrm{ref}}=\lfloor\sqrt{100x}+0.5\rfloor$。
+平方根只用于验证，不参与被测扫描转换算法。
+全部 286 个输出点均与参照一致，相邻点均为单调的八连通邻点，
+无重复点，且包含准确交界点 $(25,50)$。
+
+\begin{table}[htbp]
+\centering
+\caption{从实际输出点列抽取的代表性结果}
+\begin{tabularx}{\textwidth}{cccX}
+\toprule
+$y$ & 输出 $x$ & $F(x,y)$ & 说明\\
+\midrule
+0 & 0 & 0 & 顶点，仅输出一次\\
+10 & 1 & 0 & 精确落在曲线上的整数点\\
+20 & 4 & 0 & 精确落在曲线上的整数点\\
+40 & 16 & 0 & 第一区域内的整数点\\
+49 & 24 & 1 & 第一区域最后一个点\\
+50 & 25 & 0 & 第二区域起点\\
+100 & 100 & 0 & 第二区域内的整数点\\
+161 & 260 & $-79$ & 指定范围的最后一个点\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+误差沿非主步进方向计算。第一区域最大横向误差
+$\max|x-y^2/100|=0.49$；第二区域最大纵向误差
+$\max|y-\sqrt{100x}|\approx0.49899598$，
+均小于半个算法网格单位。这里不是屏幕物理像素误差，
+也不是曲线的法向距离。隐式函数残差 $F$ 仅表示代入方程后的差值，
+不可直接当作几何距离；离散像素点不要求全部满足 $F=0$。
+因此，判定像素是否正确不能只看 $F$ 是否为零，而要看它是否为
+当前扫描行或扫描列上离曲线最近的整数位置。本次点列满足这一条件。
+
+\clearpage
+\subsection{实际运行截图}
+图~\ref{fig:wide} 和图~\ref{fig:narrow} 为程序在 macOS 上的实际运行截图，
+分别保留了较宽和较窄两种窗口形状。图中蓝色点列为抛物线，
+灰色水平线和竖直线为坐标轴。
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,height=7cm,keepaspectratio,
+  trim=0bp 64bp 0bp 30bp,clip]{assets/parabola-wide.png}
+\caption{较宽窗口中的抛物线绘制结果}
+\label{fig:wide}
+\vspace{0.5em}
+\includegraphics[height=8.2cm]{assets/parabola-narrow.png}
+\caption{调整为较窄窗口后的绘制结果}
+\label{fig:narrow}
+\end{figure}
+
+两张图中，曲线均从坐标原点向右展开，上下分支关于水平轴对称；
+顶点附近较陡，向右逐渐变平，与 $y^2=100x$ 的形状一致。
+改变窗口宽高后，本次绘制范围内的上下分支仍完整可见，没有被窗口边缘截断。
+局部能看见分开的蓝色小点，这是逐点绘制的结果；
+程序没有用折线连接它们，也没有直接调用曲线图元。
+
+\subsection{窗口绘制验证}
+同日执行 \texttt{make check-window}，在 $1000\times760$ 和
+$600\times900$ 两种窗口中实际创建 OpenGL 上下文并读取前缓冲像素。
+横向窗口检测到上、下分支各 1142 个蓝色屏幕像素；
+纵向窗口检测到 1107、1109 个蓝色屏幕像素。
+两次测试均未检测到曲线触及窗口边缘，OpenGL 错误码均为零。
+这里统计的是屏幕上被着色的像素，不是算法生成的坐标点数。
+缩放和光栅化会影响这个计数，因此上下分支的少量差异不代表坐标点列不对称。
+截图可以直观看到曲线形状和显示范围，窗口测试补充检查了分支是否可见、
+曲线是否触及边缘；每一个坐标点的取舍是否正确，则由第 4.1 节的点列测试核对。
+
+\subsection{实验小结}
+这道题的关键不是把抛物线方程直接算成一串点，而是像椭圆扫描转换一样，
+先根据斜率分区，再判断下一步应该选哪个整数点。
+顶点附近按 $y$ 步进，经过 $(25,50)$ 后改按 $x$ 步进，
+两个区域使用各自的中点和初值，递推时都要使用更新前的坐标。
+本次生成的点列与解析式逐点核对一致，运行图也显示了完整的上下对称分支，
+与前面的推导相符。
+
+\clearpage
+\appendix
+\section{完整程序源码}
+源码位于项目目录：\par
+\noindent\path{src/part4-task/01-parabola-bresenham}\par
+报告位于 \texttt{docs/report}。在源码目录执行 \texttt{make} 编译程序，
+执行 \texttt{make report} 重新生成报告。
+\subsection{算法文件 parabola.hpp}
+\lstinputlisting[basicstyle=\scriptsize\ttfamily]{../../src/part4-task/01-parabola-bresenham/parabola.hpp}
+\clearpage
+\subsection{窗口文件 main.cpp}
+\lstinputlisting[basicstyle=\scriptsize\ttfamily,lineskip=-1pt]{../../src/part4-task/01-parabola-bresenham/main.cpp}
+
+\end{document}

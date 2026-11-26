@@ -1,0 +1,51 @@
+\documentclass[UTF8,zihao=-4,a4paper]{ctexart}
+\usepackage[a4paper,left=2.5cm,right=2.5cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{graphicx,booktabs,longtable,array,enumitem,float,fancyhdr,hyperref,caption,needspace,amsmath,calc}
+\usepackage{adjustbox}
+\hypersetup{hidelinks}
+\setmainfont[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]{texgyretermes-regular.otf}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.2em}
+\setlist{itemsep=0.15em,topsep=0.2em}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\captionsetup{font=small,labelfont=bf}
+\ctexset{section={format=\large\bfseries\heiti,beforeskip=16pt,afterskip=8pt},subsection={format=\normalsize\bfseries\heiti,beforeskip=12pt,afterskip=6pt}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{基金会基金管理系统 UI 页面设计}
+\fancyhead[R]{孙泽龙}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\newcounter{none}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\pandocbounded}[1]{%
+  \begin{adjustbox}{max width=\linewidth,max totalheight=0.56\textheight}#1\end{adjustbox}%
+}
+\floatplacement{figure}{H}
+\AddToHook{env/longtable/before}{\small}
+\AddToHook{env/longtable/after}{\normalsize}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}\centering
+\vspace*{1cm}
+\includegraphics[width=3.2cm]{assets/university-emblem.png}\par
+\vspace{0.5cm}
+{\zihao{3}\heiti 中国地质大学（武汉）\par}
+\vspace{0.7cm}
+{\zihao{2}\heiti 软件工程课程实验报告\par}
+\vspace{1.5cm}
+{\zihao{2}\heiti 基金会基金管理系统\par UI 页面设计\par}
+\vspace{1cm}
+{\zihao{3}实验二\par}
+\vfill
+\begin{tabular}{rl}姓名：&孙泽龙\\学号：&20241003223\\班级：&191242\\\end{tabular}
+\vspace{1.5cm}
+\end{titlepage}
+\pagenumbering{roman}\tableofcontents\clearpage
+\pagenumbering{arabic}
+\input{body.tex}
+\end{document}

@@ -1,0 +1,25 @@
+Validation date: 2026-11-15 (Asia/Shanghai)
+Working directory: src/part4-task/01-parabola-bresenham
+
+$ make check
+PASS: 286 first-quadrant pixels; 571 symmetric pixels
+Maximum row-direction x error: 0.49000000
+Maximum column-direction y error: 0.49899598
+
+The reference calculation is independent of the midpoint recurrence.
+Region 1: round(y*y/100), one point per row for y = 0..49.
+Region 2: round(sqrt(100*x)), one point per column for x = 25..260.
+All points agree with the reference.
+Additional checks: origin, exact region boundary (25,50), endpoint
+(260,161), monotonicity, 8-connectivity and no duplicate adjacent points.
+The symmetric count is 2*286-1, since the origin is not duplicated.
+
+$ make check-window
+PASS: framebuffer 1000x760, upper=1142 lower=1142, border=0
+PASS: framebuffer 600x900, upper=1107 lower=1109, border=0
+
+The window check reads actual GL_FRONT RGB pixels, detects the blue
+curve in both halves, rejects curve pixels at the framebuffer border,
+and requires GL_NO_ERROR. These are rendering smoke checks, not a
+replacement for the mathematical point-by-point reference tests.
+No manual screenshot or interactive acceptance is claimed here.

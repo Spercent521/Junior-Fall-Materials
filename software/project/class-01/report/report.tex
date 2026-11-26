@@ -1,0 +1,204 @@
+\documentclass[UTF8,zihao=-4,a4paper]{ctexart}
+
+\usepackage[a4paper,left=2.5cm,right=2.5cm,top=2.4cm,bottom=2.4cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{caption}
+
+\hypersetup{hidelinks}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.35em}
+\setlist{itemsep=0.2em,topsep=0.3em}
+\renewcommand{\arraystretch}{1.18}
+\captionsetup{font=small,labelfont=bf}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{实验一 HTTP 服务开发说明}
+\fancyhead[R]{孙泽龙}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+
+\newcommand{\reportimage}[2]{
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.43\textheight,keepaspectratio]{#1}
+    \caption{#2}
+  \end{figure}
+}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{2.1cm}
+{\includegraphics[width=3.2cm]{report/assets/university-emblem.png}\par}
+\vspace{0.8cm}
+{\zihao{2}\heiti 软件工程课程实验报告\par}
+\vspace{1.8cm}
+{\zihao{1}\heiti HTTP 服务开发\par}
+\vspace{2.2cm}
+{\zihao{3}实验一\par}
+\vfill
+\begin{tabular}{rl}
+姓名： & 孙泽龙 \\
+学号： & 20241003223 \\
+班级： & 191242 \\
+\end{tabular}
+\vspace{2.5cm}
+\end{titlepage}
+
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{实验目标}
+
+这次实验要完成的是一个很小的图片服务：把服务器上的图片放在指定目录中，客户端请求接口后，服务随机返回其中一张。这个过程可以近似模拟拍照设备上传图片后，其他程序通过 HTTP 接口取图的场景。
+
+除了图片接口，我还加了一个健康检查接口。这样部署服务后，不需要先请求图片，就能知道程序是否已经启动以及当前目录中有多少张图片。
+
+\section{设计思路}
+
+实现时没有引入 Flask 等框架，而是直接使用 Python 标准库。这样代码量比较小，也能把一次请求从接收到响应的过程看清楚。`ThreadingHTTPServer` 负责监听端口，`RandomImageHandler` 根据 URL 路径决定返回什么：
+
+\begin{verbatim}
+GET /image
+  -> 检查 images/ 目录
+  -> 筛选图片文件
+  -> 随机选择一张
+  -> 读取文件内容
+  -> 按图片类型返回二进制响应
+\end{verbatim}
+
+接口不接收客户端传入的文件路径，只会在服务启动参数指定的图片目录中选择文件。每次请求都会重新扫描目录，所以运行过程中放入新图片后，下一次请求就可以使用它。
+
+\begin{longtable}{p{0.25\textwidth}p{0.62\textwidth}}
+\toprule
+\textbf{接口} & \textbf{返回内容} \\
+\midrule
+\endhead
+\texttt{/image} & 随机图片；目录为空时返回 404 JSON。\\
+\texttt{/health} & 服务状态和图片数量。\\
+其他路径 & 404 JSON。\\
+\bottomrule
+\end{longtable}
+
+\section{代码说明}
+
+我把主要代码放在 \texttt{server.py} 中。程序启动时，\texttt{main()} 读取主机、端口和图片目录三个参数，然后创建服务器并进入等待请求的循环。
+
+请求 \texttt{/image} 时，\texttt{image\_files()} 先遍历图片目录，只保留普通文件和允许的扩展名；随后用 \texttt{random.choice()} 随机选出一个文件。文件内容以字节形式读入响应，并根据扩展名设置 \texttt{Content-Type}，同时写入内容长度。
+
+如果目录不存在或目录为空，\texttt{/image} 返回 404 和 \texttt{no\_images}；如果请求了没有定义的路径，则返回 \texttt{path\_not\_found}。这两种情况都用 JSON 说明原因，调试时比空白页面更容易判断问题。
+
+\section{开发与运行环境}
+
+\begin{longtable}{p{0.28\textwidth}p{0.60\textwidth}}
+\toprule
+\textbf{项目} & \textbf{配置} \\
+\midrule
+\endhead
+操作系统 & macOS、Linux 或 Windows。\\
+Python & 3.9 或更新版本。\\
+依赖 & Python 标准库，无第三方依赖。\\
+默认监听地址 & \texttt{127.0.0.1:8081}。\\
+图片目录 & 项目根目录下的 \texttt{images/}。\\
+图片格式 & JPG、JPEG、PNG、GIF、WEBP、SVG。\\
+\bottomrule
+\end{longtable}
+
+\section{打包与部署步骤}
+
+\subsection{本地运行}
+
+\begin{verbatim}
+cd /Users/zelong/Desktop/class/software/project/class-01
+python3 generate_images.py
+python3 server.py
+\end{verbatim}
+
+\texttt{generate\_images.py} 只用于生成本地演示图片，方便第一次运行时马上测试接口。实际部署时，可以把拍摄得到的图片直接复制到 \texttt{images/} 目录。
+
+\subsection{指定端口和图片目录}
+
+\begin{verbatim}
+python3 server.py --host 0.0.0.0 --port 8081 \
+  --images /absolute/path/to/images
+\end{verbatim}
+
+部署到云服务器时，上传 \texttt{server.py}、\texttt{images/} 和 \texttt{requirements.txt}，安装 Python 3.9 以上版本，确认云服务器安全组放行服务端口，再执行上面的命令。若需要长期后台运行，可以使用 \texttt{systemd}、Docker 或云平台进程管理器托管该进程。
+
+\subsection{使用 systemd 的示例}
+
+将下面内容保存为 \texttt{/etc/systemd/system/random-image.service}，并把路径替换成服务器实际路径：
+
+\begin{verbatim}
+[Unit]
+Description=Random Image HTTP Service
+After=network.target
+
+[Service]
+WorkingDirectory=/opt/random-image
+ExecStart=/usr/bin/python3 /opt/random-image/server.py \
+  --host 0.0.0.0 --port 8081 --images /opt/random-image/images
+Restart=on-failure
+User=www-data
+
+[Install]
+WantedBy=multi-user.target
+\end{verbatim}
+
+\begin{verbatim}
+sudo systemctl daemon-reload
+sudo systemctl enable --now random-image
+sudo systemctl status random-image
+\end{verbatim}
+
+\section{浏览器或 Postman 调用}
+
+\subsection{正常场景}
+
+服务运行后，在浏览器打开 \texttt{http://127.0.0.1:8081/image}，页面会直接显示一张图片。连续刷新几次，可以看到服务每次都重新选择图片。
+
+本次本地验证返回状态为 \texttt{200 OK}，响应头为 \texttt{Content-Type: image/svg+xml}，健康检查显示图片数量为 3。
+
+\reportimage{report/assets/class-01-normal.png}{正常返回图片}
+
+\subsection{异常场景}
+
+访问不存在的路径：
+
+\begin{verbatim}
+http://127.0.0.1:8081/not-found
+\end{verbatim}
+
+服务返回 \texttt{404 Not Found}，响应内容类似：
+
+\begin{verbatim}
+{"error": "path_not_found", "message": "请访问 /image 或 /health"}
+\end{verbatim}
+
+如果 \texttt{images/} 目录为空，访问 \texttt{/image} 会返回：
+
+\begin{verbatim}
+{"error": "no_images", "message": "图片目录为空"}
+\end{verbatim}
+
+本次访问不存在的路径返回状态为 \texttt{404 Not Found}，响应内容与接口约定一致。
+
+\reportimage{report/assets/class-01-exception.png}{异常路径返回 404}
+
+\section{实验结论}
+
+这次实验把“目录中的图片如何通过 HTTP 返回”这条链路跑通了。我实际验证了正常请求的 200 响应，也验证了不存在路径的 404 响应。程序目前适合做后续实训的基础服务；如果继续使用，还可以再增加访问日志、缓存策略和更严格的图片内容校验。
+
+\end{document}

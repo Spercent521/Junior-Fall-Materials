@@ -1,0 +1,4 @@
+/Applications/Xcode.app/Contents/Developer/usr/bin/make -C ../../verification check GROUP=polygon
+./build/test polygon
+PASS polygons: stage counts 6,8,7,8; rational vertices; 22495 membership samples; signed area=12.6583
+PASS total assertions=22585

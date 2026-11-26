@@ -1,0 +1,56 @@
+# OS and editor files
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+.idea/
+*.swp
+*.swo
+*~
+~$*
+.~lock.*
+
+# Local environments, credentials and Python caches
+.venv/
+venv/
+env/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+node_modules/
+
+# LaTeX build artifacts, not report source or image evidence
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.toc
+*.xdv
+*.synctex.gz
+*.synctex(busy)
+*.bbl
+*.blg
+*.bcf
+*.run.xml
+*.loa
+*.lof
+*.lot
+*.lol
+
+# Reproducible outputs and temporary directories
+/submission/
+/results/figures/
+/build/
+/dist/
+/tmp/
+/.cache/
+*.tmp

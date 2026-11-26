@@ -1,0 +1,539 @@
+% !TeX program = xelatex
+\documentclass[UTF8,fontset=none,12pt,a4paper]{ctexart}
+\usepackage[left=2.5cm,right=2.5cm,top=2.45cm,bottom=2.45cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Menlo}[Scale=0.90]
+\setCJKmainfont{Songti SC}[BoldFont={Heiti SC}]
+\setCJKsansfont{Heiti SC}
+\setCJKmonofont{Songti SC}
+\newCJKfontfamily\heiti{Heiti SC}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,tabularx,array}
+\usepackage{caption,needspace,placeins}
+\usepackage{listings,xcolor}
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\fontsize{9}{11.5}\linespread{1}\selectfont,
+  keywordstyle=\bfseries,
+  commentstyle=\color{black!55},
+  stringstyle=\color{black!80},
+  showstringspaces=false,
+  keepspaces=true,
+  columns=fullflexible,
+  breaklines=true,
+  breakatwhitespace=false,
+  breakindent=1.4em,
+  tabsize=4,
+  numbers=left,
+  numberstyle=\ttfamily\fontsize{7}{9}\selectfont\color{black!45},
+  numbersep=7pt,
+  xleftmargin=1.8em,
+  aboveskip=7pt,
+  belowskip=10pt,
+  emptylines=1,
+  upquote=true
+}
+\usepackage[ruled,vlined,linesnumbered]{algorithm2e}
+\SetAlgorithmName{算法}{算法}{算法目录}
+\SetKwInput{KwIn}{输入}
+\SetKwInput{KwOut}{输出}
+\SetKw{Return}{返回}
+\SetKwFor{For}{对}{执行}{结束}
+\SetKwIF{If}{ElseIf}{Else}{若}{则}{否则若}{否则}{结束}
+\SetKwBlock{Begin}{开始}{结束}
+\SetAlFnt{\small}
+\SetAlCapFnt{\small\heiti}
+\SetAlCapNameFnt{\small\heiti}
+\SetArgSty{textnormal}
+\DontPrintSemicolon
+\usepackage{fancyhdr}
+\usepackage[unicode,hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={数学建模第二次上机报告},pdfauthor={孙泽龙}}
+\graphicspath{{assets/}}
+\linespread{1.3}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\setcounter{tocdepth}{2}
+\ctexset{
+  section={format=\heiti\zihao{3},name={},number=\arabic{section},aftername=\quad,beforeskip=18pt,afterskip=10pt},
+  subsection={format=\heiti\zihao{4},beforeskip=13pt,afterskip=7pt},
+  contentsname={目\quad 录}
+}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\captionsetup{font=small,labelfont=normalfont,labelsep=quad,skip=7pt}
+\captionsetup[table]{position=top}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\centering\arraybackslash}X}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\outputfigure}[3][\linewidth]{%
+  \par\addvspace{10pt}\noindent
+  \begin{minipage}{\linewidth}
+  \captionsetup{type=figure}
+  \centering
+  \includegraphics[width=#1]{#2}
+  \caption{#3}
+  \end{minipage}\par\addvspace{10pt}
+}
+\newenvironment{reporttable}{%
+  \par\addvspace{10pt}\noindent
+  \begin{minipage}{\linewidth}
+  \linespread{1}\selectfont
+  \captionsetup{type=table}
+}{%
+  \end{minipage}\par\addvspace{10pt}
+}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{0.6cm}
+\includegraphics[width=3.7cm]{cug-emblem.png}\par
+\vspace{0.8cm}
+{\heiti\fontsize{24}{31}\selectfont 中国地质大学（武汉）\par}
+\vspace{0.7cm}
+{\heiti\fontsize{22}{29}\selectfont 课程上机报告\par}
+\vspace{1.6cm}
+{\heiti\fontsize{24}{33}\selectfont 数学建模第二次上机报告\par}
+\vspace{0.4cm}
+{\fontsize{15}{21}\selectfont 装货优化\quad 比赛安排\quad 旅行商问题\par}
+\vspace{2.1cm}
+{\fontsize{14}{25}\selectfont
+\begin{tabular}{rl}
+姓名 & 孙泽龙\\[8pt]
+学号 & 20241003223\\[8pt]
+班级 & 191242
+\end{tabular}\par}
+\vfill
+\end{titlepage}
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+\section{两辆平板车的装货问题}
+\subsection{问题理解与建模假设}
+七类包装箱的宽和高相同，可以将装车简化为厚度方向的一维装载问题。每辆平板车可用长度为 $10.2\,\mathrm{m}$，即 $1020\,\mathrm{cm}$，载重上限为 $40000\,\mathrm{kg}$。目标是在不超过库存及运输限制的条件下，使两辆车的剩余空间之和最小，等价于使总装载厚度最大。
+
+\begin{reporttable}
+\caption{包装箱原始参数}
+\small\centering
+\begin{tabularx}{\linewidth}{l*{7}{Y}}
+\toprule
+类别 & C1 & C2 & C3 & C4 & C5 & C6 & C7\\
+\midrule
+厚度 / cm & 48.7 & 52.0 & 61.3 & 72.0 & 48.7 & 52.0 & 64.0\\
+重量 / kg & 2000 & 3000 & 1000 & 500 & 4000 & 2000 & 1000\\
+数量 & 8 & 7 & 9 & 6 & 6 & 4 & 8\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+
+原题对 C5、C6、C7 类箱子规定了 $302.7\,\mathrm{cm}$ 的厚度限制，但未明确该限制是针对每辆车还是两车合计。因此分别建立两种口径，避免将不同解释下的最优值混用。箱子允许剩余，不要求把全部库存装走。
+
+装载决策必须同时决定箱型、数量及车辆归属；只确定各类箱子的总数量，不能保证其能够分配到两辆车上。因此以每车每类箱子的件数为决策变量，并采用下表记号。
+
+\begin{reporttable}
+\small\centering
+\begin{tabularx}{\linewidth}{>{\centering\arraybackslash}p{2.6cm}L}
+\toprule
+符号 & 含义及单位\\
+\midrule
+$k,i$ & 车辆编号 $k=1,2$；箱型编号 $i=1,\ldots,7$\\
+$x_{ki}$ & 第 $k$ 辆车装载第 $i$ 类箱子的数量，非负整数\\
+$t_i,w_i,q_i$ & 第 $i$ 类箱子的厚度（cm）、重量（kg）和库存数量\\
+$Z,R$ & 两车总装载厚度及剩余厚度，单位均为 cm\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+\FloatBarrier
+
+\subsection{模型建立}
+目标函数为
+\begin{equation}
+\max Z=\sum_{k=1}^{2}\sum_{i=1}^{7}t_i x_{ki},
+\qquad R=2040-Z.
+\end{equation}
+两种解释下共同适用的约束为
+\begin{align}
+\sum_{i=1}^{7}t_i x_{ki}&\le 1020, && k=1,2,\\
+\sum_{i=1}^{7}w_i x_{ki}&\le 40000, && k=1,2,\\
+x_{1i}+x_{2i}&\le q_i, && i=1,\ldots,7,\\
+x_{ki}&\in\mathbb{Z}_{\ge0}, && k=1,2,\ i=1,\ldots,7.
+\end{align}
+若特殊厚度限制分别作用于每辆车，则增加
+\begin{equation}
+\sum_{i=5}^{7}t_i x_{ki}\le302.7,\qquad k=1,2.
+\end{equation}
+若特殊厚度限制作用于两车合计，则改为
+\begin{equation}
+\sum_{k=1}^{2}\sum_{i=5}^{7}t_i x_{ki}\le302.7.
+\end{equation}
+
+\subsection{求解策略与算法设计}
+目标函数存在明确上界 $Z\le2040\,\mathrm{cm}$，因此先寻找达到上界的可行方案，比直接搜索所有两车分配更有针对性。程序将厚度乘以 10，以 $0.1\,\mathrm{cm}$ 为整数单位计算，避免浮点误差影响容量判断。
+
+分别限制时先枚举能恰好装满一辆车的组合，再检查两车合计是否超过库存；只要找到两车均装满的可行方案，就达到总容量上界。未找到装满方案时，再由分支定界搜索最优解。合计限制时按总厚度从大到小枚举装货总向量，并检查能否拆分给两辆车，首个可拆分方案即为最优解。算法流程如下，完整程序见附录~\ref{app:loading}。
+\par\medskip
+{\linespread{1.15}\selectfont
+\begin{algorithm}[H]
+\caption{两种限制口径下的装货优化}
+\KwIn{厚度 $t$、重量 $w$、库存 $q$、车辆容量及特殊厚度限制口径}
+\KwOut{最优装载方案 $(x_1,x_2)$ 及总厚度 $Z$}
+将厚度与长度上限乘以 10，转换为整数单位\;
+\eIf{特殊厚度按每辆车分别限制}{
+  枚举恰好装满一车且满足重量、特殊厚度约束的组合集 $A$\;
+  \For{每对组合 $(a,b)\in A\times A$}{
+    \If{$a+b\le q$（逐分量比较）}{
+      \Return{$(a,b)$ 及 $Z=2040\,\mathrm{cm}$}\;
+    }
+  }
+  用分支定界搜索满足全部约束的最大总厚度方案\;
+}{
+  \For{按总厚度降序排列的库存内装货向量 $c$}{
+    \If{$c$ 满足特殊厚度限制}{
+      枚举拆分 $a+b=c$，检查两车各自的长度和重量约束\;
+      \If{存在可行拆分}{
+        \Return{$(a,b)$ 及其总厚度 $Z$}\;
+      }
+    }
+  }
+}
+\end{algorithm}
+}\par
+
+\clearpage
+\subsection{结果分析与约束验证}
+每车分别限制时，两车各装满 $1020.0\,\mathrm{cm}$，总厚度为 $2040.0\,\mathrm{cm}$，剩余空间为 0。一组最优方案如下。该方案满足所有约束，并达到两车容量上界，因而为全局最优解。
+
+\begin{reporttable}
+\caption{每车分别限制时的最优装载数量}
+\small\centering
+\begin{tabularx}{\linewidth}{*{8}{Y}}
+\toprule
+车辆 & C1 & C2 & C3 & C4 & C5 & C6 & C7\\
+\midrule
+A & 0 & 5 & 2 & 5 & 2 & 1 & 2\\
+B & 6 & 2 & 6 & 0 & 0 & 0 & 4\\
+\bottomrule
+\end{tabularx}
+\par\vspace{8pt}\noindent
+\begin{tabularx}{\linewidth}{*{4}{Y}}
+\toprule
+车辆 & 总厚度 / cm & 重量 / kg & 特殊厚度 / cm\\
+\midrule
+A & 1020.0 & 31500 & 277.4\\
+B & 1020.0 & 28000 & 256.0\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+\outputfigure{problem1_terminal.png}{每车分别限制时的程序运行截图}
+\FloatBarrier
+
+\clearpage
+两车合计限制时，最优总厚度为 $2039.4\,\mathrm{cm}$，剩余空间为 $0.6\,\mathrm{cm}$。两车分别装载 $1019.8\,\mathrm{cm}$ 和 $1019.6\,\mathrm{cm}$，载重为 $27000\,\mathrm{kg}$ 和 $40000\,\mathrm{kg}$；C5、C6、C7 的合计厚度为 $302.1\,\mathrm{cm}$，不超过 $302.7\,\mathrm{cm}$。
+
+\begin{reporttable}
+\caption{两车合计限制时的最优装载数量}
+\small\centering
+\begin{tabularx}{\linewidth}{*{8}{Y}}
+\toprule
+车辆 & C1 & C2 & C3 & C4 & C5 & C6 & C7\\
+\midrule
+A & 0 & 5 & 6 & 4 & 0 & 2 & 0\\
+B & 8 & 2 & 3 & 2 & 3 & 1 & 0\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+两种方案中各类箱子合计数量均未超过表 1 的库存。每车分别限制方案的特殊厚度合计为 $533.4\,\mathrm{cm}$，因此不能将其作为“两车合计限制”模型的可行方案。
+\outputfigure{problem1_global_terminal.png}{两车合计限制时的程序运行截图}
+\FloatBarrier
+\clearpage
+
+\section{车间比赛问题}
+\subsection{问题理解与决策表示}
+14 名队员全部参赛，恰好 3 人参加全能，其余 11 人分别参加 1 至 3 个单项。每个单项最多安排 6 名非全能队员，全能队员不占单项名额。全能成绩为五项成绩之和的 $4/5$，因此不能将其取整。
+
+本题并非将各项目成绩单独排序后选人：一名队员的身份及参赛项目会同时影响多个名额。需要将全能身份与单项选择联合决策，再比较整个车间的总得分。
+
+\begin{reporttable}
+\caption{队员原始成绩}
+\small\centering
+\begin{tabularx}{\linewidth}{*{6}{Y}}
+\toprule
+队员 & 单项 1 & 单项 2 & 单项 3 & 单项 4 & 单项 5\\
+\midrule
+1 & 10 & 9 & 7 & 3 & 3\\
+2 & 1 & 5 & 5 & 5 & 10\\
+3 & 4 & 6 & 5 & 9 & 8\\
+4 & 10 & 4 & 6 & 5 & 2\\
+5 & 5 & 4 & 7 & 8 & 8\\
+6 & 5 & 7 & 7 & 6 & 7\\
+7 & 4 & 4 & 8 & 9 & 7\\
+8 & 6 & 7 & 8 & 10 & 5\\
+9 & 2 & 8 & 7 & 6 & 8\\
+10 & 4 & 6 & 10 & 6 & 6\\
+11 & 8 & 7 & 2 & 5 & 9\\
+12 & 6 & 8 & 6 & 4 & 8\\
+13 & 10 & 1 & 4 & 2 & 3\\
+14 & 9 & 4 & 5 & 4 & 7\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+\begin{reporttable}
+\small\centering
+\begin{tabularx}{\linewidth}{>{\centering\arraybackslash}p{2.6cm}L}
+\toprule
+符号 & 含义\\
+\midrule
+$i,j$ & 队员编号 $i=1,\ldots,14$；单项编号 $j=1,\ldots,5$\\
+$s_{ij}$ & 队员 $i$ 在单项 $j$ 的原始分数\\
+$y_i$ & 是否参加全能，是为 1，否则为 0\\
+$x_{ij}$ & 是否以单项身份参加项目 $j$，是为 1，否则为 0\\
+$F$ & 车间全体队员的总得分\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+\FloatBarrier
+
+\subsection{模型建立}
+车间总得分由全能成绩和单项成绩两部分组成：
+\begin{equation}
+\max F=\frac45\sum_{i=1}^{14}y_i\sum_{j=1}^{5}s_{ij}
++\sum_{i=1}^{14}\sum_{j=1}^{5}s_{ij}x_{ij}.
+\end{equation}
+约束为
+\begin{align}
+\sum_{i=1}^{14}y_i&=3,\\
+1-y_i\le\sum_{j=1}^{5}x_{ij}&\le3(1-y_i), && i=1,\ldots,14,\\
+\sum_{i=1}^{14}x_{ij}&\le6, && j=1,\ldots,5,\\
+x_{ij},\ y_i&\in\{0,1\}.
+\end{align}
+当 $y_i=1$ 时，上下界迫使该队员的单项变量全部为 0；当 $y_i=0$ 时，单项总数在 1 至 3 之间。因此同一条约束同时保证了全能与单项互斥，以及每人至少参赛一项。
+
+\subsection{求解策略与算法设计}
+用动态规划依次处理 14 人。对后续队员而言，已经处理的队员如何具体安排不再重要，影响后续可行选择的是已用的全能名额和五个单项名额。因此以这六个人数构成状态，对相同状态只保留最高得分，避免重复比较等价的安排。
+
+每人枚举参加全能或参加 1 至 3 个单项的 25 种组合；超出全能 3 人或单项 6 人的状态不保留。记录前驱以还原安排，所有得分先乘以 5 进行整数运算，最终除以 5，避免小数被截断。下列算法中的 $\Delta(B)$ 表示方案 $B$ 的整数化得分增量，完整程序见附录~\ref{app:competition}。
+\par\medskip
+{\linespread{1.15}\selectfont
+\begin{algorithm}[H]
+\caption{比赛安排的动态规划}
+\KwIn{14 名队员的五项成绩矩阵 $s$}
+\KwOut{最优总得分 $F$ 及每名队员的参赛安排}
+以 $(a,c_1,\ldots,c_5)$ 表示全能人数和五个单项人数\;
+初始化 $DP_0(0,0,\ldots,0)=0$，其余状态得分为 $-\infty$\;
+\For{$i=1,\ldots,14$}{
+  \For{上一层的每个可达状态 $u$}{
+    \For{全能方案或包含 1 至 3 个单项的每个方案 $B$}{
+      根据 $B$ 更新人数，得到新状态 $v$\;
+      全能得分增量为 $4\sum_j s_{ij}$；单项为 $5\sum_{j\in B}s_{ij}$\;
+      \If{$a(v)\le3$ 且全部 $c_j(v)\le6$}{
+        \If{$DP_{i-1}(u)+\Delta(B)>DP_i(v)$}{
+          $DP_i(v)\gets DP_{i-1}(u)+\Delta(B)$\;
+          保存前驱状态 $u$ 和队员 $i$ 的方案 $B$\;
+        }
+      }
+    }
+  }
+}
+从 $a=3$ 的最终状态中选取得分最高的状态 $v^\ast$\;
+沿前驱回溯参赛安排，令 $F\gets DP_{14}(v^\ast)/5$\;
+\Return{$F$ 及参赛安排}\;
+\end{algorithm}
+}\par
+
+\clearpage
+\subsection{结果分析与约束验证}
+最优总得分为 309.8 分。5、6、12 号队员参加全能，三人的五项原始总分均为 32 分，每人贡献 25.6 分，合计 76.8 分；其余队员贡献 233 分。
+
+\begin{reporttable}
+\caption{最优参赛安排及个人得分}
+\small\centering
+\renewcommand{\arraystretch}{1.10}
+\begin{tabularx}{\linewidth}{YY>{\centering\arraybackslash}p{6cm}Y}
+\toprule
+队员 & 身份 & 参加项目 & 得分\\
+\midrule
+1 & 单项 & 1、2、3 & 26\\
+2 & 单项 & 2、4、5 & 20\\
+3 & 单项 & 2、4、5 & 23\\
+4 & 单项 & 1、3、4 & 21\\
+5 & 全能 & 五个项目 & 25.6\\
+6 & 全能 & 五个项目 & 25.6\\
+7 & 单项 & 3、4、5 & 24\\
+8 & 单项 & 1、3、4 & 24\\
+9 & 单项 & 2、3、5 & 23\\
+10 & 单项 & 2、3、4 & 22\\
+11 & 单项 & 1、2、5 & 24\\
+12 & 全能 & 五个项目 & 25.6\\
+13 & 单项 & 1 & 10\\
+14 & 单项 & 1、5 & 16\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+\FloatBarrier
+五个单项的非全能参赛人数依次为 6、6、6、6、6，均满足上限；3 名全能队员不再占单项名额。其余 11 人均参加 1 至 3 项，全体 14 人均有参赛安排。
+\begin{equation}
+F=3\times32\times\frac45+233=309.8.
+\end{equation}
+\outputfigure[0.74\linewidth]{problem2_terminal.png}{车间比赛安排程序运行截图}
+\FloatBarrier
+\clearpage
+
+\section{旅行商问题}
+\subsection{问题理解与状态表示}
+售货员需访问 10 个城市，每个城市恰好一次，最后回到起点。城市间距离采用题目给定的矩阵，不根据示意图推算。因为是闭合路线，可以固定城市 1 为起点而不失一般性。
+
+\begin{reporttable}
+\caption{城市间距离矩阵}
+\small\centering
+\begin{tabularx}{\linewidth}{*{11}{Y}}
+\toprule
+城市 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10\\
+\midrule
+1 & 0 & 7 & 4 & 5 & 8 & 6 & 12 & 13 & 11 & 18\\
+2 & 7 & 0 & 3 & 10 & 9 & 14 & 5 & 14 & 17 & 17\\
+3 & 4 & 3 & 0 & 5 & 9 & 10 & 21 & 8 & 27 & 12\\
+4 & 5 & 10 & 5 & 0 & 14 & 9 & 10 & 9 & 23 & 16\\
+5 & 8 & 9 & 9 & 14 & 0 & 7 & 8 & 7 & 20 & 19\\
+6 & 6 & 14 & 10 & 9 & 7 & 0 & 13 & 5 & 25 & 13\\
+7 & 12 & 5 & 21 & 10 & 8 & 13 & 0 & 23 & 21 & 18\\
+8 & 13 & 14 & 8 & 9 & 7 & 5 & 23 & 0 & 18 & 12\\
+9 & 11 & 17 & 27 & 23 & 20 & 25 & 21 & 18 & 0 & 16\\
+10 & 18 & 17 & 12 & 16 & 19 & 13 & 18 & 12 & 16 & 0\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+\FloatBarrier
+原题未指定距离的物理单位，下文保留题给数值单位。矩阵对称且对角线为 0，因此一条最优回路的反向路线也具有相同总长度。
+
+\begin{reporttable}
+\small\centering
+\begin{tabularx}{\linewidth}{>{\centering\arraybackslash}p{2.6cm}L}
+\toprule
+符号 & 含义\\
+\midrule
+$V,D_{ij}$ & 全部城市集合 $V=\{1,\ldots,10\}$；城市 $i$ 到 $j$ 的给定距离\\
+$S,j$ & 已访问城市集合 $S$（含城市 1）；当前所在城市 $j$\\
+$f(S,j)$ & 从城市 1 出发，恰好访问 $S$ 中城市并停在 $j$ 的最短路程\\
+$L$ & 访问全部城市并返回起点的最短回路长度\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+\FloatBarrier
+
+\subsection{模型建立}
+采用 Held--Karp 状态压缩动态规划。初始状态仅访问城市 1；每一步从当前城市转移到一个未访问城市。
+\begin{align}
+f(\{1\},1)&=0,\\
+f(S\cup\{j\},j)&=\min_{i\in S}\{f(S,i)+D_{ij}\},\quad j\notin S,\\
+L&=\min_{j\in V\setminus\{1\}}\{f(V,j)+D_{j1}\}.
+\end{align}
+未到达的状态视为正无穷。式（15）保证只将未访问城市加入路线，式（16）补上返回起点的最后一段，因此既不遗漏城市，也不重复访问中间城市。
+
+\subsection{求解策略与算法设计}
+若两条部分路线访问的城市集合及终点相同，后续可以选择的城市及新增路程就完全相同，因此只需保留其中较短的一条。这一性质使得动态规划可以合并不同访问顺序形成的重复子问题。
+
+用二进制位掩码表示集合 $S$，按已访问城市数递增更新状态，并用前驱表恢复最优路线。时间复杂度为 $O(n^2 2^n)$，适用于本题 $n=10$ 的规模；完整程序见附录~\ref{app:tsp}。
+\par\medskip
+{\linespread{1.15}\selectfont
+\begin{algorithm}[H]
+\caption{Held--Karp 最短回路算法}
+\KwIn{城市集合 $V$、距离矩阵 $D$，固定起点为城市 1}
+\KwOut{最短回路长度 $L$ 及最优路线}
+初始化 $f(\{1\},1)=0$，其余状态为 $+\infty$\;
+\For{按集合大小递增遍历的每个集合 $S$，且 $1\in S$}{
+  \For{每个可达终点 $i\in S$}{
+    \For{每个未访问城市 $j\in V\setminus S$}{
+      $d\gets f(S,i)+D_{ij}$\;
+      \If{$d<f(S\cup\{j\},j)$}{
+        $f(S\cup\{j\},j)\gets d$\;
+        保存前驱 $(S,i)$\;
+      }
+    }
+  }
+}
+$j^\ast\gets\arg\min_{j\in V\setminus\{1\}}\{f(V,j)+D_{j1}\}$\;
+$L\gets f(V,j^\ast)+D_{j^\ast1}$\;
+从 $(V,j^\ast)$ 沿前驱回溯，逆序后补上城市 1\;
+\Return{$L$ 及完整回路}\;
+\end{algorithm}
+}\par
+
+\clearpage
+\subsection{结果分析与最优性验证}
+最短回路长度为 77，一条最优路线为
+\begin{equation*}
+1\to9\to10\to8\to6\to5\to7\to2\to3\to4\to1.
+\end{equation*}
+\begin{reporttable}
+\caption{最优路线逐段距离}
+\small\centering
+\begin{tabularx}{\linewidth}{YYYY}
+\toprule
+路段 & 距离 & 路段 & 距离\\
+\midrule
+$1\to9$ & 11 & $5\to7$ & 8\\
+$9\to10$ & 16 & $7\to2$ & 5\\
+$10\to8$ & 12 & $2\to3$ & 3\\
+$8\to6$ & 5 & $3\to4$ & 5\\
+$6\to5$ & 7 & $4\to1$ & 5\\
+\midrule
+\multicolumn{3}{r}{合计} & 77\\
+\bottomrule
+\end{tabularx}
+\end{reporttable}
+\FloatBarrier
+\begin{equation*}
+11+16+12+5+7+8+5+3+5+5=77.
+\end{equation*}
+城市 1 至 10 在回路中各出现一次，最后返回城市 1。前期校验脚本 \texttt{verify\_results.py} 还枚举了固定起点后的 $9!=362880$ 条路线，所得最小值同为 77，与动态规划结果一致。
+\outputfigure{problem3_terminal.png}{旅行商问题程序运行截图}
+\FloatBarrier
+
+\smallskip
+图 1 至图 4 为在终端中执行相应 Python 脚本后取得的实际运行截图，保留了执行命令及完整输出。截图结果与各题的结果表和约束核验一致。
+
+代码运行环境：Python 3.12，NumPy 2.3.5。三题均使用题给数据，未引入外部实验数据。
+
+\clearpage
+\appendix
+\ctexset{section={name={附录,},number=\Alph{section}}}
+\section{装货优化完整程序}\label{app:loading}
+本附录收录两种厚度限制口径的完整源程序，正文保留模型与算法思路。两份文件需保存在同一目录；合计限制程序复用第一份程序中的参数和结果结构。
+
+\subsection{每车分别限制}
+\noindent\texttt{solve\_problem1.py}
+\lstinputlisting{../../src/solve_problem1.py}
+
+\clearpage
+\subsection{两车合计限制}
+\noindent\texttt{check\_global\_limit.py}
+\lstinputlisting{../../src/check_global_limit.py}
+
+\clearpage
+\section{比赛安排完整程序}\label{app:competition}
+程序逐人更新人数状态，保留最优得分及前驱，并在最后恢复每名队员的参赛安排。该程序需要 NumPy。
+
+\noindent\texttt{solve\_problem2.py}
+{\lstset{basicstyle=\ttfamily\fontsize{9}{10.5}\linespread{1}\selectfont}
+\lstinputlisting{../../src/solve_problem2.py}
+}
+
+\clearpage
+\section{旅行商问题完整程序}\label{app:tsp}
+程序包含题给距离矩阵、状态压缩动态规划、路径回溯及结果输出。该程序需要 NumPy。
+
+\noindent\texttt{solve\_problem3.py}
+\lstinputlisting{../../src/solve_problem3.py}
+\end{document}

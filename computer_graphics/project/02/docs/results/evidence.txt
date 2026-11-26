@@ -1,0 +1,36 @@
+/Applications/Xcode.app/Contents/Developer/usr/bin/make -C src/part3-practice/01-transform
+mkdir -p build
+xcrun clang++ -DGL_SILENCE_DEPRECATION -std=c++17 -Wall -Wextra -Wpedantic -Wno-deprecated-declarations -O2 main.cpp -o build/transform -framework OpenGL -framework GLUT
+/Applications/Xcode.app/Contents/Developer/usr/bin/make -C src/part3-practice/02-line-polyline
+mkdir -p build
+xcrun clang++ -DGL_SILENCE_DEPRECATION -std=c++17 -Wall -Wextra -Wpedantic -Wno-deprecated-declarations -O2 main.cpp -o build/line-polyline -framework OpenGL -framework GLUT
+/Applications/Xcode.app/Contents/Developer/usr/bin/make -C src/part3-practice/03-weiler-atherton
+mkdir -p build
+xcrun clang++ -DGL_SILENCE_DEPRECATION -std=c++17 -Wall -Wextra -Wpedantic -Wno-deprecated-declarations -O2 main.cpp -o build/weiler-atherton -framework OpenGL -framework GLUT
+/Applications/Xcode.app/Contents/Developer/usr/bin/make -C src/part3-practice/04-opengl-observation
+mkdir -p build
+xcrun clang++ -DGL_SILENCE_DEPRECATION -std=c++17 -Wall -Wextra -Wpedantic -Wno-deprecated-declarations -O2 main.cpp -o build/opengl-observation -framework OpenGL -framework GLUT
+/Applications/Xcode.app/Contents/Developer/usr/bin/make -C src/part4-task/01-sutherland-hodgman
+mkdir -p build
+xcrun clang++ -DGL_SILENCE_DEPRECATION -std=c++17 -Wall -Wextra -Wpedantic -Wno-deprecated-declarations -O2 main.cpp -o build/sutherland-hodgman -framework OpenGL -framework GLUT
+mkdir -p build/captures
+./src/part4-task/01-sutherland-hodgman/build/sutherland-hodgman --stage 1 --capture build/captures/stage-1.ppm
+PASS framebuffer 1180x760 nonwhite_pixels=20037 blue_left=2620 blue_right=2473
+./src/part4-task/01-sutherland-hodgman/build/sutherland-hodgman --stage 2 --capture build/captures/stage-2.ppm
+PASS framebuffer 1180x760 nonwhite_pixels=21572 blue_left=2661 blue_right=2489
+./src/part4-task/01-sutherland-hodgman/build/sutherland-hodgman --stage 3 --capture build/captures/stage-3.ppm
+PASS framebuffer 1180x760 nonwhite_pixels=21164 blue_left=2672 blue_right=1783
+./src/part4-task/01-sutherland-hodgman/build/sutherland-hodgman --stage 4 --capture build/captures/stage-4.ppm
+PASS framebuffer 1180x760 nonwhite_pixels=20208 blue_left=2280 blue_right=1865
+sips -s format png build/captures/stage-1.ppm --out docs/report/assets/stage-1.png
+/Users/zelong/Desktop/class/computer_graphics/project/02/build/captures/stage-1.ppm
+  /Users/zelong/Desktop/class/computer_graphics/project/02/docs/report/assets/stage-1.png
+sips -s format png build/captures/stage-2.ppm --out docs/report/assets/stage-2.png
+/Users/zelong/Desktop/class/computer_graphics/project/02/build/captures/stage-2.ppm
+  /Users/zelong/Desktop/class/computer_graphics/project/02/docs/report/assets/stage-2.png
+sips -s format png build/captures/stage-3.ppm --out docs/report/assets/stage-3.png
+/Users/zelong/Desktop/class/computer_graphics/project/02/build/captures/stage-3.ppm
+  /Users/zelong/Desktop/class/computer_graphics/project/02/docs/report/assets/stage-3.png
+sips -s format png build/captures/stage-4.ppm --out docs/report/assets/stage-4.png
+/Users/zelong/Desktop/class/computer_graphics/project/02/build/captures/stage-4.ppm
+  /Users/zelong/Desktop/class/computer_graphics/project/02/docs/report/assets/stage-4.png

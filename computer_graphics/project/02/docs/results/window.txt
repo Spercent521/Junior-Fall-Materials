@@ -1,0 +1,65 @@
+/Applications/Xcode.app/Contents/Developer/usr/bin/make -C src/part3-practice/01-transform
+make[1]: Nothing to be done for `all'.
+/Applications/Xcode.app/Contents/Developer/usr/bin/make -C src/part3-practice/02-line-polyline
+make[1]: Nothing to be done for `all'.
+/Applications/Xcode.app/Contents/Developer/usr/bin/make -C src/part3-practice/03-weiler-atherton
+make[1]: Nothing to be done for `all'.
+/Applications/Xcode.app/Contents/Developer/usr/bin/make -C src/part3-practice/04-opengl-observation
+make[1]: Nothing to be done for `all'.
+/Applications/Xcode.app/Contents/Developer/usr/bin/make -C src/part4-task/01-sutherland-hodgman
+make[1]: Nothing to be done for `all'.
+/Applications/Xcode.app/Contents/Developer/usr/bin/make -C src/part3-practice/01-transform check-window
+./build/transform --check
+PASS scripted transform callback mode=0
+PASS scripted transform callback mode=1
+PASS scripted transform callback mode=2
+PASS scripted transform callback mode=3
+PASS scripted transform callback mode=4
+PASS scripted transform callback mode=5
+PASS scripted transform callback mode=6
+PASS scripted transform callback mode=7
+PASS scripted transform callback mode=8
+PASS scripted transform callback mode=9
+PASS framebuffer 1180x760 nonwhite_pixels=10478 blue_left=751 blue_right=713
+./build/transform --check --portrait
+PASS scripted transform callback mode=0
+PASS scripted transform callback mode=1
+PASS scripted transform callback mode=2
+PASS scripted transform callback mode=3
+PASS scripted transform callback mode=4
+PASS scripted transform callback mode=5
+PASS scripted transform callback mode=6
+PASS scripted transform callback mode=7
+PASS scripted transform callback mode=8
+PASS scripted transform callback mode=9
+PASS framebuffer 760x775 nonwhite_pixels=9391 blue_left=580 blue_right=555
+/Applications/Xcode.app/Contents/Developer/usr/bin/make -C src/part3-practice/02-line-polyline check-window
+./build/line-polyline --check
+PASS scripted clipping callback mode=0
+PASS scripted clipping callback mode=1
+PASS scripted clipping callback mode=2
+PASS scripted clipping callback mode=3
+PASS framebuffer 1180x760 nonwhite_pixels=18392 blue_left=3972 blue_right=1388
+./build/line-polyline --check --portrait
+PASS scripted clipping callback mode=0
+PASS scripted clipping callback mode=1
+PASS scripted clipping callback mode=2
+PASS scripted clipping callback mode=3
+PASS framebuffer 760x775 nonwhite_pixels=14686 blue_left=2857 blue_right=966
+/Applications/Xcode.app/Contents/Developer/usr/bin/make -C src/part3-practice/03-weiler-atherton check-window
+./build/weiler-atherton --check
+PASS framebuffer 1180x760 nonwhite_pixels=17905 blue_left=4081 blue_right=1720
+./build/weiler-atherton --check --portrait
+PASS framebuffer 760x775 nonwhite_pixels=14528 blue_left=2941 blue_right=1176
+/Applications/Xcode.app/Contents/Developer/usr/bin/make -C src/part3-practice/04-opengl-observation check-window
+./build/opengl-observation --check
+PASS OpenGL column-major matrix, stack restore, glMultMatrixd
+PASS framebuffer 1180x760 nonwhite_pixels=12532 blue_left=831 blue_right=620
+./build/opengl-observation --check --portrait
+PASS OpenGL column-major matrix, stack restore, glMultMatrixd
+PASS framebuffer 760x775 nonwhite_pixels=11001 blue_left=637 blue_right=427
+/Applications/Xcode.app/Contents/Developer/usr/bin/make -C src/part4-task/01-sutherland-hodgman check-window
+./build/sutherland-hodgman --check
+PASS framebuffer 1180x760 nonwhite_pixels=18819 blue_left=2629 blue_right=2209
+./build/sutherland-hodgman --check --portrait
+PASS framebuffer 760x775 nonwhite_pixels=15715 blue_left=1888 blue_right=1710

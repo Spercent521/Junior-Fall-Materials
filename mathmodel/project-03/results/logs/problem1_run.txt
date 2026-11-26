@@ -1,0 +1,17 @@
+Run time (Asia/Shanghai): 2026-11-16T18:45:29+08:00
+$ .venv/bin/python src/solve.py --part 1
+PROBLEM 1 | television production
+Continuous x: 4735.042735, 7042.735043
+Integer x: [4735, 7043]
+Annual profit: USD 553641.025
+Prices: USD 270.521, 309.630
+Integer global check: 33901 x1 values
+Sensitivity: one parameter at a time; integer re-optimization
+  a     -10%: x=[2803, 7719], profit=425864.101
+  a     +10%: x=[6667, 6367], profit=746899.997
+  b     -10%: x=[5531, 4769], profit=317992.307
+  b     +10%: x=[3939, 9316], profit=880002.562
+  fixed -10%: x=[4735, 7043], profit=593641.025
+  fixed +10%: x=[4735, 7043], profit=513641.025
+
+Exit status: 0

@@ -1,0 +1,18 @@
+Problem 2: workshop competition
+Maximum workshop score: 309.8
+All-round players: [5, 6, 12]
+All-round contribution: 76.8
+Single-event assignments:
+  Player 1: events (1, 2, 3)
+  Player 2: events (2, 4, 5)
+  Player 3: events (2, 4, 5)
+  Player 4: events (1, 3, 4)
+  Player 7: events (3, 4, 5)
+  Player 8: events (1, 3, 4)
+  Player 9: events (2, 3, 5)
+  Player 10: events (2, 3, 4)
+  Player 11: events (1, 2, 5)
+  Player 13: events (1,)
+  Player 14: events (1, 5)
+Single-event contribution: 233
+Event participation counts: [6, 6, 6, 6, 6]

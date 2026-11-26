@@ -1,0 +1,8 @@
+Alternative: C5-C7 thickness limited to 302.7 cm across both trucks
+Maximum thickness: 2039.4 cm
+Unused space: 0.6 cm
+Truck A: (0, 5, 6, 4, 0, 2, 0)
+Truck B: (8, 2, 3, 2, 3, 1, 0)
+Truck thicknesses: 1019.8, 1019.6 cm
+Truck weights: 27000, 40000 kg
+Combined special thickness: 302.1 cm

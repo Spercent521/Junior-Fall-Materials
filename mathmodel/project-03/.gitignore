@@ -1,0 +1,40 @@
+# Deliverables and reproducible outputs
+/submission/*
+!/submission/.gitkeep
+/results/figures/
+/results/data/solutions.json
+/docs/latex/generated/
+/.build/
+# Environments and language/tool caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.aux
+*.log
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+*.lof
+*.lot
+# Keep actual execution evidence
+!/results/logs/*.log
+!/results/logs/*.txt
+# OS/editor/private configuration
+.DS_Store
+._*
+*~
+*.swp
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials*.json
+secrets.*

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>教育基金会基金管理系统</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">育</div>
+        <div><strong>明德基金会</strong><span>基金管理系统</span></div>
+      </div>
+      <div class="workspace-label">工作台</div>
+      <nav>
+        <button class="nav-item active" data-page="overview"><span>⌂</span> 总览</button>
+        <button class="nav-item" data-page="donors"><span>♧</span> 捐助人管理</button>
+        <button class="nav-item" data-page="bank"><span>¥</span> 捐款入账</button>
+        <button class="nav-item" data-page="applications"><span>▣</span> 用款申请</button>
+        <button class="nav-item" data-page="certificates"><span>◇</span> 捐助证书</button>
+        <button class="nav-item" data-page="reports"><span>▤</span> 财务报表</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-card"><div class="avatar">孙</div><div><strong>孙泽龙</strong><small>财务管理员</small></div></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><div class="breadcrumb">工作台 / <strong id="page-name">总览</strong></div><h1 id="page-title">基金运营总览</h1></div>
+        <div class="top-actions"><label>报表月份 <input type="month" id="month" value="2026-11"></label></div>
+      </header>
+      <div id="page-content"></div>
+    </main>
+  </div>
+  <dialog id="dialog"><form id="form"><h2 id="dialog-title"></h2><div id="dialog-fields"></div><p id="form-error" role="alert"></p><div class="modal-actions"><button type="button" class="button" id="cancel">取消</button><button class="button primary" id="submit" type="submit">确认</button></div></form></dialog>
+  <p id="notice" role="status" hidden></p>
+  <script src="app.js"></script>
+</body>
+</html>

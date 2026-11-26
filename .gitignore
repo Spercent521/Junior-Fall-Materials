@@ -1,0 +1,46 @@
+# OS metadata and editor temporary files
+.DS_Store
+._*
+Thumbs.db
+*.swp
+*.swo
+~$*
+.~lock.*#
+
+# Local dependencies, caches, and environment settings
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+node_modules/
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Generated working files
+/csapp/tmp/course-notes/
+/software/.playwright-mcp/
+
+# Local reference books and backup archives
+/csapp/ebook/*.pdf
+/numerical_method/Numerical Methods Using MATLAB 4th*.pdf
+/numerical_method/homework.zip
+/numerical_method/notes.zip
+
+# PowerPoint slides; keep PDF course materials
+*.ppt
+*.pptx
+
+# Packaged submissions; keep the source reports and their PDFs
+/computer_graphics/project/01/submission/*.pdf
+/computer_graphics/project/01/submission/*.zip
+/software/project/class-01/submission/*.pdf
+/software/project/class-01/submission/*.zip
+/software/project/class-02/submission/*.pdf
+/software/project/class-02/submission/*.zip
+
+# Projects with their own Git repositories
+/software/project/01/
+/software/project/software-final/
+

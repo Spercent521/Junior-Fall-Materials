@@ -1,0 +1,12 @@
+Run time (Asia/Shanghai): 2026-11-16T18:45:30+08:00
+$ .venv/bin/python src/solve.py --part 2
+PROBLEM 2 | KKT quadratic programming
+x: 35.370370370, 64.629629630
+Maximum: 11077.870370370
+Multipliers: 7.870370370, 0.000000000, 0.000000000, 0.000000000
+Slacks: -0.000000000, 93.888888889, 35.370370370, 64.629629630
+Stationarity residual: 3.375e-14
+Complementarity residual: 1.118e-13
+Independent SLSQP comparison: PASS
+
+Exit status: 0

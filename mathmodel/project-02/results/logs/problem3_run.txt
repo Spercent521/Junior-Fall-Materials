@@ -1,0 +1,3 @@
+Problem 3: travelling salesman problem
+Shortest closed-tour length: 77
+Optimal route: 1 -> 9 -> 10 -> 8 -> 6 -> 5 -> 7 -> 2 -> 3 -> 4 -> 1
