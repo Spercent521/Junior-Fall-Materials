@@ -1,0 +1,655 @@
+% !TeX program = xelatex
+\documentclass[UTF8,a4paper,11pt,fontset=fandol]{ctexart}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,tabularx,array,enumitem,listings,needspace}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.2em}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.2}
+\setlist[enumerate]{label=\textnormal{（\arabic*）},leftmargin=3em,itemsep=0.35em,topsep=0.4em}
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+  showstringspaces=false,breaklines=true,frame=single,aboveskip=0.55em,belowskip=0.55em}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\question}[1]{\Needspace{5\baselineskip}\subsection{#1}}
+\newcommand{\result}[1]{\par\noindent\textbf{结论：}#1\par}
+\ctexset{section={name={作业,},number=\chinese{section}},
+  subsection={name={第,题},number=\arabic{subsection},aftername=\quad}}
+\title{计算机系统\\三次作业解答}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{}
+
+\question{时钟频率、指令组合与性能比较}
+设三个编译器生成的指令条数均为 \(I\)。若第 \(j\) 类指令的比例为 \(p_j\)，则平均每条指令所需的周期数为
+\(\overline{\mathrm{CPI}}=\sum_j p_j\mathrm{CPI}_j\)。
+总周期数是 \(I\overline{\mathrm{CPI}}\)，CPU 时间为 \(T=I\overline{\mathrm{CPI}}/f\)。
+完成同一工作时，性能与执行时间成反比。由题表逐列加权：
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+编译器 & M1 的平均 CPI & M2 的平均 CPI\\
+\midrule
+C1 & \(0.3(2)+0.5(3)+0.2(4)=2.90\) & \(0.3(1)+0.5(2)+0.2(1.5)=1.60\)\\
+C2 & \(0.3(2)+0.2(3)+0.5(4)=3.20\) & \(0.3(1)+0.2(2)+0.5(1.5)=1.45\)\\
+C3 & \(0.5(2)+0.3(3)+0.2(4)=2.70\) & \(0.5(1)+0.3(2)+0.2(1.5)=1.40\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{enumerate}
+\item 都用 C1：\(\mathrm{Perf}_{M1}/\mathrm{Perf}_{M2}=T_{M2}/T_{M1}
+= (1.60/400)/(2.90/800)=32/29\approx1.1034\)。M1 的性能是 M2 的约 \(1.1034\) 倍。
+\item 都用 C2：\(\mathrm{Perf}_{M2}/\mathrm{Perf}_{M1}=T_{M1}/T_{M2}
+= (3.20/800)/(1.45/400)=32/29\approx1.1034\)。M2 的性能是 M1 的约 \(1.1034\) 倍。
+\item 比较同一机器上的编译器时，\(I\) 和频率相同，平均 CPI 最低的编译器执行最快。M1 的最小值是 \(2.70\)，M2 的最小值是 \(1.40\)，所以两台都选 C3。
+\item 各用最优的 C3 比较：\(T_{M2}/T_{M1}=(1.40/400)/(2.70/800)=28/27>1\)。M1 的执行时间更短，其他条件相同时买 \textbf{M1}。
+\end{enumerate}
+
+\question{用左移替换乘法}
+优化后的执行时间为 \(T_{P^*}=12/1.2=10\,\mathrm{s}\)，节省了 \(2\,\mathrm{s}\)。
+频率为 \(200\times10^6\,\mathrm{Hz}\)，因此少执行了
+\(2\times200\times10^6=4.0\times10^8\) 个时钟周期。
+每次替换把一条 CPI 为 \(102\) 的乘法换成一条 CPI 为 \(2\) 的左移，节省 \(100\) 个周期。
+\result{按题目问法，共有 \textbf{400 万条乘法指令被替换为左移指令执行}：
+\(\displaystyle\frac{4.0\times10^8}{102-2}=4.0\times10^6\)。
+这里按实际执行计数；同一处乘法若在循环中执行多次，也相应计入多次。}
+
+\question{有符号整数减法与宽度转换}
+按本课程的 \(16\) 位 \code{short}、\(32\) 位 \code{int} 约定，
+\(-20\) 的 \(16\) 位补码是 \code{0xFFEC}。计算 \code{x-y} 前，
+\code{y} 经整数提升变为 \code{int}，符号扩展后为 \code{0xFFFFFFEC}，其值仍为 \(-20\)。
+因此 \(z=-258-(-20)=-238\)，没有超出 \code{int} 的范围。
+\result{\(2^{32}-238=\code{0xFFFFFF12}\)，因此寄存器中的 \(32\) 位内容是 \code{0xFFFFFF12}。}
+
+\question{8 位无符号加减及标志}
+\begin{enumerate}
+\item \(68=4\times16+4\)，\(80=5\times16+0\)，因此 A 为 \code{0x44}，B 为 \code{0x50}。
+\item \(68+80=148=\code{0x94}\)，在 \(0\) 至 \(255\) 内，C 为 \code{0x94}，结果正确。
+没有第 9 位进位，也没有得到零，因此 \(C_{\mathrm{out}}=0\)、\(ZF=0\)、\(CF=0\)。
+\item 用加法器实现减法：对 B 逐位取反得 \code{0xAF}，再加 1，
+得到 \(\code{0x44}+\code{0xAF}+1=\code{0x0F4}\)。
+第 9 位为 0，D 保留低 8 位 \code{0xF4}。数学结果为 \(-12\)，无符号数不能表示；
+D 中的位串按无符号解释是 \(244\)，只等于模 \(256\) 意义下的差。
+因此 \(C_{\mathrm{out}}=0\)、\(ZF=0\)、\(CF=1\)（发生借位）。
+\item 加法时，\(C_{\mathrm{out}}=1\) 表示和不小于 \(2^8\)，故 \(CF=C_{\mathrm{out}}\)。
+减法时，加法器实际计算 \(x+(2^8-1-y)+1=2^8+x-y\)：
+若 \(x\ge y\)，有最高位进位而无借位；若 \(x<y\)，无最高位进位而有借位。
+因此按题目的借位标志约定，\(CF=1-C_{\mathrm{out}}\)。
+\end{enumerate}
+
+\question{用按位异或交换}
+设两个指针指向不同内存单元。按位异或满足交换律、结合律，且 \(v\oplus v=0\)、\(v\oplus0=v\)。
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+完成的步骤 & \code{*x} & \code{*y}\\
+\midrule
+初始 & \(a\) & \(b\)\\
+第一步 & \(a\) & \(a\oplus b\)\\
+第二步 & \(a\oplus(a\oplus b)=b\) & \(a\oplus b\)\\
+第三步 & \(b\) & \(b\oplus(a\oplus b)=a\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+因此两个单元的值互换。若 \code{x == y}，第一步是同一单元的值与自身异或，会将其清零；该实现不能用于原地交换同一非零单元。
+
+\question{IEEE 754 单精度位级运算}
+设 \code{unsigned int} 和 \code{int} 均为 32 位。单精度位串的最高位是符号，接着是
+8 位阶码 \(E\)，最低 23 位是小数字段 \(F\)。\(E=255\) 时，
+\(F=0\) 表示无穷，\(F\ne0\) 表示 NaN；\(E=0\) 时没有隐藏的首位 1。
+以下按书中解答的顺序列出六个函数，保留原有分支、表达式和行内注释；
+转录时统一了排版，并补齐了 \code{if} 条件的外层括号。
+代码框外的「补注」是本解答新增的讲解；其中的边界检查用于区分书中写法和题目要求的行为。
+六段代码共用题目给定的类型：
+\begin{lstlisting}
+typedef unsigned int float_bits;
+\end{lstlisting}
+
+\Needspace{10\baselineskip}
+\noindent\textbf{（1）\code{float\_abs}：求绝对值。}
+\begin{lstlisting}
+float_bits float_abs(float_bits f) {
+    unsigned sign = f >> 31;
+    unsigned exp = f >> 23 & 0xFF;
+    unsigned frac = f & 0x7FFFFF;
+    if ((exp == 0xFF && frac != 0) || sign == 0) /* f 为 NaN 或正数 */
+        return f;
+    else                                    /* f 为负数 */
+        return f & 0x7FFFFFFF;
+}
+\end{lstlisting}
+
+\noindent\textbf{补注：}开头三行分别取符号、阶码和小数字段。\code{f >> 23} 把阶码移到最右边，
+但符号位也会留下，再用 \code{\& 0xFF} 只保留最低 8 位。
+NaN 原样返回；符号为 0 时也无需修改（包括正零和正无穷）。
+其余情况用 \code{0x7FFFFFFF} 只清除最高位，因此负零也变为正零。
+
+\Needspace{10\baselineskip}
+\noindent\textbf{（2）\code{float\_neg}：求相反数。}
+\begin{lstlisting}
+float_bits float_neg(float_bits f) {
+    unsigned exp = f >> 23 & 0xFF;
+    unsigned frac = f & 0x7FFFFF;
+    if (exp == 0xFF && frac != 0)            /* f 为 NaN */
+        return f;
+    else
+        return f ^ 0x80000000;
+}
+\end{lstlisting}
+
+\noindent\textbf{补注：}这里不必先取出符号位。掩码 \code{0x80000000} 只有最高位是 1；
+与它异或只会翻转符号位，不会改动阶码和小数字段。正负零、正负无穷各自互换；
+NaN 在异或之前已被排除。
+
+\Needspace{8\baselineskip}
+\noindent\textbf{（3）\code{float\_half}：求 \(0.5f\)。}
+\begin{lstlisting}
+float_bits float_half(float_bits f) {
+    unsigned sign = f >> 31;
+    unsigned exp = f >> 23 & 0xFF;
+    unsigned frac = f & 0x7FFFFF;
+    if (exp == 0xFF && frac != 0)            /* f 为 NaN */
+        return f;
+    else if ((exp == 0 || exp == 0xFF) && frac == 0)
+                                            /* f 为 0 或 ∞*/
+        return f;
+    else if (exp == 0 && frac != 0)          /* f 为非规格化数 */
+        return sign << 31 | frac >> 1;
+    else {                                  /* f 为规格化数 */
+        exp = exp + 0xFF;
+        if (exp != 0)                       /* 0.5*f 为规格化数 */
+            return sign << 31 | exp << 23 | frac;
+        else                                /* 0.5*f 为非规格化数 */
+            return sign << 31 | (frac | 0x800000) >> 1;
+    }
+}
+\end{lstlisting}
+
+\noindent\textbf{补注：}先把 NaN、带符号的零和无穷原样返回。其余输入分两类：
+非规格化数没有隐藏的 1，所以对 \code{frac} 右移；规格化数减半相当于阶码减 1。
+若原阶码为 1，结果到达规格化边界，已经不能靠继续减阶码来表示，先用
+\code{frac | 0x800000} 补回隐藏的 1，再对整个有效数右移一位。
+
+\noindent\textbf{补注（按作业要求核对）：}\code{exp + 0xFF} 只有截回 8 位时才等价于阶码减 1，
+这里的 \code{exp} 是 32 位 \code{unsigned}，所以原式不会在原阶码为 1 时变成 0。
+同时，书中两处右移都直接丢弃最低位。就近舍入到偶数时，只有原有效数末两位是
+\code{11} 才应在右移后加 1。例如 \code{0x00000003} 右移得到 1，按题意应舍入成 2；
+舍入进位也有可能把边界结果推回到最小规格化数。
+
+\Needspace{8\baselineskip}
+\noindent\textbf{（4）\code{float\_twice}：求 \(2f\)。}
+\begin{lstlisting}
+float_bits float_twice(float_bits f) {
+    unsigned sign = f >> 31;
+    unsigned exp = f >> 23 & 0xFF;
+    unsigned frac = f & 0x7FFFFF;
+    if (exp == 0xFF && frac != 0)            /* f 为 NaN */
+        return f;
+    else if ((exp == 0 || exp == 0xFF) && frac == 0)
+                                            /* f 为 0 或 ∞*/
+        return f;
+    else if (exp == 0 && frac != 0) {        /* f 为非规格化数 */
+        if (frac & 0x400000)                /* f 的尾数第一位为 1 */
+            return sign << 31 | 1 << 23 | (frac & 0x3FFFFF) << 1;
+        else                                /* f 的尾数第一位为 0 */
+            return sign << 31 | frac << 1;
+    }
+    else {                                  /* f 为规格化数 */
+        exp = exp + 0x01;
+        if (exp != 0xFF)                    /* 2.0*f 为规格化数 */
+            return sign << 31 | exp << 23 | frac;
+        else                                /* 2.0*f 发生阶码溢出 */
+            return sign << 31 | exp << 23;
+    }
+}
+\end{lstlisting}
+
+\noindent\textbf{补注：}\code{0x400000} 检查小数字段最左边的一位。若它是 1，左移会把它送到第
+23 位，结果变为规格化数；因此显式置阶码为 1，并用 \code{0x3FFFFF} 取下方 22 位再左移。
+若它是 0，左移后仍为非规格化数。原来就是规格化数时则把阶码加 1；
+若加到 \code{0xFF}，返回时不再拼入 \code{frac}，保证编码是同符号的无穷而不是 NaN。
+
+\Needspace{8\baselineskip}
+\noindent\textbf{（5）\code{float\_i2f}：将整数转换为单精度位串。}
+\begin{lstlisting}
+float_bits float_i2f(int i) {
+    unsigned pre_count = 30;
+    unsigned pos_count = 31;
+    unsigned sign = (unsigned)i >> 31;
+    unsigned neg_i;
+    if (i == 0)                             /* i 为 0 */
+        return i;
+    if (sign == 0) {                        /* i 为正数 */
+        while (i >> pre_count == 0) pre_count--;
+        return sign << 31 | (127 + pre_count) << 23
+             | (unsigned)(i << (32 - pre_count)) >> 23;
+    }
+    else {                                  /* i 为负数 */
+        while (i << pos_count == 0) pos_count--;
+        neg_i = (-(i >> (32 - pos_count)) << (32 - pos_count))
+              | (1 << (31 - pos_count));
+        while (neg_i >> pre_count == 0) pre_count--;
+        return sign << 31 | (127 + pre_count) << 23
+             | neg_i << (32 - pre_count) >> 23;
+    }
+}
+\end{lstlisting}
+
+\noindent\textbf{补注：}正数分支从第 30 位向低位查找最高的 1。假设找到的位置是 \(k\)，
+则实际指数是 \(k\)，阶码是 \(127+k\)。对照 \(13=(1101)_2=1.101_2\times2^3\)：
+最高的 1 在第 3 位，阶码为 130，小数字段以 \code{101} 开头，后面补零。
+负数分支则试图先求出无符号幅值 \code{neg\_i}：补码取负时，最低的 1 和它右边的零不变，
+左侧各位取反。随后再像正数一样找最高的 1，最后用原符号位拼出结果。
+
+\noindent\textbf{补注（按作业要求核对）：}代码中的移位写法需要特别留意：
+例如 \(i=1\) 时，\code{pre\_count} 为 0，原式会左移 32 位；先做有符号左移再强制转换，
+也不能避免左移本身的问题。可按其思路理解为：先取无符号幅值、确定最高位，再保留
+24 位有效数，对丢弃部分执行就近舍入到偶数；若发生有效数进位，再提高阶码。
+这也能覆盖 \(i=-2^{31}\)，不能直接在 \code{int} 中对它取负。
+
+\Needspace{8\baselineskip}
+\noindent\textbf{（6）\code{float\_f2i}：将单精度位串转换为整数。}
+\begin{lstlisting}
+int float_f2i(float_bits f) {
+    unsigned sign = f >> 31;
+    unsigned exp = f >> 23 & 0xFF;
+    unsigned frac = f & 0x7FFFFF;
+    unsigned exp_value = exp - 127;
+    unsigned neg_i;
+    unsigned pos_count = 31;
+    if (exp == 0xFF || exp_value > 30)       /* f 为 NaN 或 ∞ 或值太大 */
+        return 0x80000000;
+    else if (exp == 0 || exp_value < 0)      /* f 为非规格化数或 0 或值太小 */
+        return 0;
+    else if (sign == 0)                      /* f 为正的规格化数 */
+        return (1 << 30 | frac << 7) >> (30 - exp_value);
+    else {                                  /* f 为负的规格化数 */
+        neg_i = (1 << 30 | frac << 7) >> (30 - exp_value);
+        while (neg_i << pos_count == 0) pos_count--;
+        return (-(neg_i >> (32 - pos_count)) << (32 - pos_count))
+             | (1 << (31 - pos_count));
+    }
+}
+\end{lstlisting}
+
+\noindent\textbf{补注：}\code{1 << 30} 放入规格化有效数的隐藏位，
+\code{frac << 7} 把 23 位小数字段紧接在它下面，再右移 \(30-(E-127)\) 位，
+让二进制小数点右侧的小数位被移出。正数直接返回所得幅值；
+负数先做同样的运算，再将幅值还原成负数的补码。题设规定 NaN、无穷和超范围返回
+\code{0x80000000}；合法的 \(-2^{31}\) 也恰好具有这一位模式。
+
+\noindent\textbf{补注（按作业要求核对）：}实际指数可能为负，而书中 \code{exp\_value} 是
+无符号数，因此 \code{exp\_value < 0} 不会成立，小指数还可能在前一分支被误判为过大。
+群答疑中用 \code{exp < 127} 判断实际指数为负；若按本作业要求舍入，仍须区分
+\(0.5\) 和 \(0.75\)：前者恰在中点，舍入到偶数 0，后者离 1 更近，应返回 1。
+同样，直接右移得到的是截断值，例如 \(1.5\) 截断为 1，按题目要求则应舍入为 2。
+
+\Needspace{8\baselineskip}
+\noindent\textbf{按作业要求核对的边界用例。}
+表中是题目要求的预期结果，不表示上面的书中代码均能通过。
+输入和输出除另作说明外均为十六进制位模式。
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{lllY}
+\toprule
+函数 & 输入 & 预期输出 & 覆盖的情形\\
+\midrule
+\code{float\_abs} & \code{0x80000000} & \code{0x00000000} & 负零变正零\\
+\code{float\_neg} & \code{0x7f800000} & \code{0xff800000} & 正无穷取负\\
+前四个函数 & \code{0xff812345} & \code{0xff812345} & 保留 NaN 的全部位\\
+\code{float\_half} & \code{0x00000001} & \code{0x00000000} & 恰在中点，向偶数 0 舍入\\
+\code{float\_half} & \code{0x00000003} & \code{0x00000002} & 恰在中点，向偶数 2 舍入\\
+\code{float\_half} & \code{0x00ffffff} & \code{0x00800000} & 跨规格化边界时舍入进位\\
+\code{float\_twice} & \code{0x00400000} & \code{0x00800000} & 非规格化数进入规格化区间\\
+\code{float\_twice} & \code{0x7f7fffff} & \code{0x7f800000} & 正溢出成为正无穷\\
+\code{float\_i2f} & \(16777217\) & \code{0x4b800000} & 整数转浮点时中点舍入\\
+\code{float\_i2f} & \(-2147483648\) & \code{0xcf000000} & 最小 \code{int} 精确表示\\
+\code{float\_f2i} & \code{0x3f000000} & \(0\) & \(0.5\) 舍入到偶数 \(0\)\\
+\code{float\_f2i} & \code{0x3f400000} & \(1\) & \(0.75\) 虽然小于 1，仍舍入到 1\\
+\code{float\_f2i} & \code{0x3fc00000} & \(2\) & \(1.5\) 舍入到偶数 \(2\)\\
+\code{float\_f2i} & \code{0xc0200000} & \(-2\) & \(-2.5\) 舍入到偶数 \(-2\)\\
+\code{float\_f2i} & \code{0x4effffff} & \(2147483520\) & 小于 \(2^{31}\) 的最大单精度数\\
+\code{float\_f2i} & \code{0x4f000000} & \code{0x80000000} & \(+2^{31}\) 超范围\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\clearpage
+\section{}
+
+\question{从汇编还原 \code{operate} 的表达式}
+按题设的 32 位栈帧，\code{8(\%ebp)}、\code{12(\%ebp)}、\code{16(\%ebp)}、
+\code{20(\%ebp)} 依次为 \(x,y,z,k\)。AT\&T 语法中，双操作数指令的目的操作数在右侧。
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{clY}
+\toprule
+行 & 汇编指令 & 作用\\
+\midrule
+1 & \code{movl 12(\%ebp), \%ecx} & 将 \(y\) 读入 \code{\%ecx}。\\
+2 & \code{sall \$8, \%ecx} & 将 \(y\) 左移 8 位，结果留在 \code{\%ecx}。\\
+3 & \code{movl 8(\%ebp), \%eax} & 将 \(x\) 读入 \code{\%eax}。\\
+4 & \code{movl 20(\%ebp), \%edx} & 将 \(k\) 读入 \code{\%edx}。\\
+5 & \code{imull \%edx, \%eax} & 相乘，将 \(xk\) 的低 32 位留在 \code{\%eax}。\\
+6 & \code{movl 16(\%ebp), \%edx} & 将 \(z\) 读入 \code{\%edx}。\\
+7 & \code{andl \$65520, \%edx} & 令 \code{\%edx} 为 \(z\) 与掩码 \code{0xFFF0} 的按位与。\\
+8 & \code{addl \%ecx, \%edx} & 把左移结果加到掩码结果上，和放在 \code{\%edx}。\\
+9 & \code{subl \%edx, \%eax} & 从 \code{\%eax} 的乘积中减去上述和，差留在 \code{\%eax}。\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\result{空格可填 \code{x * k - ((y << 8) + (z \& 0xFFF0))}。}
+该式按题意还原运算；若要求对所有输入严格复现汇编的模 \(2^{32}\) 位模式，
+应把移位和可能溢出的算术写成 32 位无符号运算，不能依赖 C 的有符号溢出或负值左移。
+
+\question{从条件跳转还原 \code{func}}
+\code{cmpl src, dst} 按 \code{dst - src} 设置标志。题中的 \code{jg}、\code{jle} 和
+\code{jl} 进行有符号比较；题面印作 \code{j1} 的指令按 \code{jl} 解读。
+\begin{enumerate}
+\item 先比较 \(x\) 和 \(-100\)。当 \(x\le-100\) 时不跳转，继续比较 \(y\) 和 \(x\)：
+若 \(y>x\)，不执行 \code{jle} 跳转，结果为 \(x+y\)；否则进入 \code{.L2}，结果为 \(x-y\)。
+\item 当 \(x>-100\) 时进入 \code{.L1}。若 \(x<16\)，跳到 \code{.L4} 计算 \(xy\)；否则结果为按位与 \code{x \& y}。
+\item 给定的 C 框架在最后没有 \code{else}，因此把 \(x\ge16\) 时的结果 \code{x \& y} 写成 \code{z} 的初值。
+\end{enumerate}
+
+\begin{lstlisting}
+int func(int x, int y)
+{
+    int z = x & y;
+    if (x <= -100) {
+        if (y > x)
+            z = x + y;
+        else
+            z = x - y;
+    } else if (x < 16) {
+        z = x * y;
+    }
+    return z;
+}
+\end{lstlisting}
+
+\question{推断 \code{test} 的参数与返回类型}
+栈偏移 \code{8}、\code{12}、\code{16}、\code{20} 给出顺序 \(a,b,c,p\)。
+\code{movsbw} 把 \(a\) 的 8 位值符号扩展到 16 位，所以 \(a\) 为 \code{signed char}；
+\code{movw} 写入 \code{*p} 的宽度是 16 位，按常见声明取 \code{short *}。
+两条 \code{movzwl} 将 \(b,c\) 的 16 位值零扩展到 32 位，故取 \code{unsigned short}。
+乘积的低 32 位通过 \code{\%eax} 返回；两个 16 位无符号数的最大乘积是
+\((2^{16}-1)^2<2^{32}\)，可用 \code{unsigned int} 完整表示。
+
+\begin{lstlisting}
+unsigned int test(signed char a, unsigned short b,
+                  unsigned short c, short *p);
+\end{lstlisting}
+
+题面的双操作数 \code{mull} 不是合法的 AT\&T 指令拼写，按“计算低 32 位乘积”
+理解即可。只凭这段机器码不能区分 \code{short *} 与 \code{unsigned short *} 的 16 位存储，
+也不能单凭 \code{\%eax} 判定返回类型的符号性；上面是符合题意的一种原型。
+若编写可覆盖所有 \(b,c\) 的 C 实现，乘法应写为 \code{(unsigned int)b * c}，以免两个
+\code{unsigned short} 先提升为 \code{int} 后发生有符号乘法溢出。
+
+\question{还原递归函数 \code{refunc}}
+\code{testl \%ebx,\%ebx} 检查 \(x\) 是否为零；此时 \code{\%eax} 已被清零，
+因此零输入直接返回 0。否则，\code{shrl} 将 \(x\) 逻辑右移一位，把结果作为递归参数。
+返回以后，\code{andl \$1} 取原 \(x\) 的最低位，\code{leal} 将它与递归结果相加。
+
+\begin{lstlisting}
+int refunc(unsigned x)
+{
+    if (x == 0)
+        return 0;
+    unsigned nx = x >> 1;
+    int rv = refunc(nx);
+    return rv + (x & 1u);
+}
+\end{lstlisting}
+
+\result{返回 \(x\) 的二进制表示中 1 的个数。每轮恰好移去并计入最低位，
+最终移到 0。以 \(13=(1101)_2\) 为例，依次取出的位为 \(1,0,1,1\)，所以返回 3。}
+
+\question{推断三维数组的维度}
+C 数组按行优先存储。\(a[i][j][k]\) 前面有 \(i\) 个完整的 \(M\times N\) 平面、
+\(j\) 个完整的长度为 \(N\) 的行以及 \(k\) 个元素。因此元素偏移为
+\(iMN+jN+k\)，最后再乘 \(\operatorname{sizeof}(\code{int})=4\) 得到字节偏移。
+第 3 行 \code{leal} 得到 \(j+8j=9j\)；第 4 至 6 行得到 \(64i-i=63i\)；
+随后两次相加得到 \(63i+9j+k\)。故 \(N=9\)，\(MN=63\)，从而 \(M=7\)。
+注意 \(9\) 是 \(j\) 的系数，直接对应最内层维度 \(N\)，不是 \(M\)。
+\code{sizeof(a)} 为 \(4536\) 字节，故 \(L=4536/(4\times7\times9)=18\)。
+\result{\(L=18,\quad M=7,\quad N=9\)。}
+
+\question{结构布局与 \code{np\_init}}
+\begin{enumerate}
+\item 题中采用 32 位 x86，指针和 \code{int} 都占 4 字节、按 4 字节对齐。
+因此 \code{p}、\code{s.x}、\code{s.y}、\code{next} 的偏移依次是
+\(\boxed{0,\ 4,\ 8,\ 12}\) 字节。各成员之间无额外填充，总大小为 \(\boxed{16}\) 字节。
+\item 第一条 \code{movl} 取参数 \code{np}。接下来从偏移 8 读出 \code{s.y}，写到偏移 4 的 \code{s.x}；
+\code{leal 4(\%eax),\%edx} 只计算地址，得到 \code{\&np->s.x}，然后写入偏移为 0 的 \code{p}；
+最后把 \code{np} 自身写入偏移 12 的 \code{next}。完整代码如下：
+\begin{lstlisting}
+void np_init(struct node *np)
+{
+    np->s.x = np->s.y;
+    np->p = &np->s.x;
+    np->next = np;
+}
+\end{lstlisting}
+\end{enumerate}
+
+\question{推断 x86-64 函数 \code{abc} 的原型}
+按题中使用的 System V AMD64 参数约定，前三个整数或指针参数占用
+\code{\%rdi}、\code{\%rsi}、\code{\%rdx}，其中 \code{\%edi} 是 \code{\%rdi} 的低 32 位。
+\begin{enumerate}
+\item 前两条指令完成 \code{*b += c}：从 \code{(\%rdx)} 读出 32 位的 \code{*b}，与 \code{\%edi} 相加再写回。
+因此第一参数是 \(c\)，第三参数是 \(b\)。同宽的低 32 位加法无法区分 \(c\) 的符号性，
+可取 \code{int} 或 \code{unsigned int}。
+\item \code{movslq} 将新 \code{*b} 从 32 位符号扩展到 64 位，说明这里的新 \code{*b} 按有符号 32 位数解释，故 \(b\) 取 \code{int *}。
+\item \code{addq \%rdi,(\%rsi)} 对 \code{*a} 做 64 位加法，因此第二参数是 \(a\)。在 LP64 下，
+\code{long} 与 \code{unsigned long} 都是 64 位，\code{addq} 本身不区分二者。
+\end{enumerate}
+
+\begin{lstlisting}
+void abc(int c,          long *a,          int *b);
+void abc(unsigned int c, long *a,          int *b);
+void abc(int c,          unsigned long *a, int *b);
+void abc(unsigned int c, unsigned long *a, int *b);
+\end{lstlisting}
+
+\question{由目标代码反推 \code{line\_struct} 和 \code{LEN}}
+\begin{enumerate}
+\item \code{\%eax} 初始是下标 \(i\)，\code{\%ecx} 是 \code{sptr}。
+\code{imul \$0x1c,\%eax,\%ebx} 得到 \(28i\)；随后从 \code{sptr+28*i+4} 读出
+\code{idx}。故数组 \code{x} 位于偏移 4，每个元素为 28 字节，\code{idx} 位于元素内部偏移 0。
+\item \code{lea} 和 \code{sub} 先得到 \(8i-i=7i\)，加入 \code{idx} 后，存储地址为
+\(\code{sptr}+8+4(7i+\code{idx})=\code{sptr}+4+28i+4+4\code{idx}\)。
+因此 \code{a} 从元素内部偏移 4 开始，元素宽 4 字节；\((28-4)/4=6\)，所以数组有 6 项。
+\item 右端成员 \code{r\_data} 由 \code{0xc8(\%ecx)} 取出，位于偏移 \(0x\mathrm{C8}=200\)。
+因为 \code{x} 从偏移 4 开始，元素为 28 字节，对齐不会引入额外空隙，
+故 \(4+28\cdot\code{LEN}=200\)，解得 \(\boxed{\code{LEN}=7}\)。
+\end{enumerate}
+
+\begin{lstlisting}
+#define LEN 7
+typedef struct {
+    int idx;
+    unsigned int a[6];
+} line_struct;
+\end{lstlisting}
+
+上面是一种与汇编一致的完整声明。32 位地址计算和 32 位存储能确定字段的宽度和布局，
+但不能单独确定 \code{idx}、\code{a} 元素的符号性。
+
+\clearpage
+\section{}
+
+\question{\code{swap.o} 的 ELF 符号表}
+按题意把表头的 \code{test.o} 读作 \code{swap.o}，把交换函数中混用的
+\code{bufpl} 和 \code{bufp} 统一为 \code{bufp1} 和 \code{buf}，即赋值为
+\code{bufp1 = \&buf[1]}，随后访问 \code{*bufp1}。
+以下按题给的教学节名，假定没有优化掉相应的函数或对象。
+
+\begin{center}
+\begin{tabular}{lllll}
+\toprule
+符号 & 在 \code{swap.o} 的 \code{.symtab} 中？ & 定义模块 & 相对 \code{swap.o} 的分类 & 定义所在节\\
+\midrule
+\code{buf}   & 是 & \code{main.o} & 外部（未定义引用） & \code{.data}\\
+\code{bufp0} & 是 & \code{swap.o} & 全局 & \code{.data}\\
+\code{bufp1} & 是 & \code{swap.o} & 本地 & \code{.bss}\\
+\code{incr}  & 是 & \code{swap.o} & 本地 & \code{.text}\\
+\code{count} & 是 & \code{swap.o} & 本地 & \code{.bss}\\
+\code{swap}  & 是 & \code{swap.o} & 全局 & \code{.text}\\
+\code{temp}  & 否 & 不适用 & 不适用 & 不适用\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\code{buf} 在 \code{swap.o} 中的符号记录为未定义（\code{UND}）；表中 \code{.data} 是它在
+\code{main.o} 中的定义所在节。\code{bufp0} 有非零地址初值，按题目的分类归入已初始化数据；
+工具链也可能将这类含重定位的对象列入更细分的数据节。\code{bufp1} 与局部静态变量
+\code{count} 都是零初值对象；\code{count} 的实际符号名可能带编译器添加的后缀。
+\code{temp} 是自动局部变量，不需要供链接器解析的符号表项。
+
+\question{跨模块符号引用解析}
+本题按课程采用的传统 ELF 规则作答：函数定义和已初始化的全局对象定义为强定义；
+文件作用域的暂定定义按 \code{-fcommon} 生成 COMMON 符号。
+同名强定义冲突；强定义优先于 COMMON；多个 COMMON 归并到同一存储。
+文件作用域的 \code{static} 符号只在本模块内绑定。
+例如，\code{int p1(void);} 只有函数声明，不是弱定义；真正调用 \code{p1()} 才是一次引用，
+而有函数体的定义才提供链接所需的函数符号。以下用 \(\mathrm{DEF}\) 表示定义。
+
+\begin{enumerate}
+\item \textbf{全局函数与同名静态变量。}
+\begin{align*}
+\mathrm{REF}(\texttt{m1.main})&\to\mathrm{DEF}(\texttt{m1.main}),&
+\mathrm{REF}(\texttt{m2.main})&\to\mathrm{DEF}(\texttt{m2.main}),\\
+\mathrm{REF}(\texttt{m1.p})&\to\mathrm{DEF}(\texttt{m2.p}),&
+\mathrm{REF}(\texttt{m2.p})&\to\mathrm{DEF}(\texttt{m2.p}).
+\end{align*}
+\code{m2.main} 是静态数据对象，不参与对外的同名符号竞争。函数 \(p\) 只有 \code{m2} 提供定义。
+
+\item \textbf{两个同名强定义：链接失败。} 题面 \code{int p1(void)} 后缺分号，这里按函数声明补上。
+第 1、2 空：\code{m1.main} 是函数强定义，\code{m2.main} 是有初值的全局对象强定义，两者同名冲突。
+第 3 空：\code{m1.x} 与 \code{m2.x} 都是已初始化的全局对象，也是同名强定义冲突。
+因此这三空都不能填写一个有效的最终关联。
+
+\item \textbf{强定义优先；自动变量不参与链接。}
+\begin{align*}
+\mathrm{REF}(\texttt{m1.main})&\to\mathrm{DEF}(\texttt{m1.main}),&
+\mathrm{REF}(\texttt{m2.main})&\to\mathrm{DEF}(\texttt{m1.main}),\\
+\mathrm{REF}(\texttt{m1.p1})&\to\mathrm{DEF}(\texttt{m2.p1}),&
+\mathrm{REF}(\texttt{m2.x})&\to\mathrm{DEF}(\texttt{m2.x}).
+\end{align*}
+第 4 空 \(\mathrm{REF}(\texttt{m1.x})\) 不存在链接层面的关联：它指的是 \code{main} 内的自动局部变量。
+这里 \code{m2.main} 的暂定定义输给了 \code{m1.main} 的函数强定义。
+在题设的规则下，不会仅因一个是函数、另一个是变量而报同名定义错误。
+这只说明传统链接器如何绑定符号，并不意味着把该函数所在地址当作整数变量写入是安全的；
+若运行时向只读代码段写入，可能触发保护错误。
+
+\item \textbf{强定义胜过 COMMON；同名 COMMON 合并。}
+\begin{align*}
+\mathrm{REF}(\texttt{m1.x})&\to\mathrm{DEF}(\texttt{m2.x}),&
+\mathrm{REF}(\texttt{m2.x})&\to\mathrm{DEF}(\texttt{m2.x}).
+\end{align*}
+第 3、4 空的 \code{y} 都关联到同一个合并后的对象。按题目的“任选”记法，可写
+\(\mathrm{DEF}(\texttt{m1.y})\) 或 \(\mathrm{DEF}(\texttt{m2.y})\)；无论如何，
+两处引用最终必须指向同一存储单元，不能分别保留两份 \code{y}。
+\code{m2.x} 的强定义为 \code{double}，而 \code{m1} 会按 \code{int} 访问；
+符号能解析不代表跨模块的 C 类型相容或执行结果有效。
+\end{enumerate}
+
+如果使用 GCC 10 起默认的 \code{-fno-common}，这些暂定定义通常直接发出为全局定义，
+第（3）、（4）小题的同名定义会发生链接冲突。上面的绑定不能无条件推广到这一设置。
+
+\question{为何未初始化的 \code{main} 数组会读到指令字节}
+沿用上一题的 COMMON 规则。\code{m1} 中的函数 \code{main} 是强定义；
+\code{m2} 中的 \code{char main[2]} 是暂定数组定义，不是
+\code{extern char main[2];} 这样的外部声明。传统链接器按符号名解析，
+会将 \code{m2} 对 \code{main} 的引用绑定到 \code{m1} 的函数入口，而不是给它另分配
+一个独立的两字节数组。
+
+因此 \code{main[0]} 和 \code{main[1]} 实际是在读取函数入口的第 1、2 个代码字节。
+题设的 32 位 x86 常见函数序言为 \code{push \%ebp}（机器码 \code{55}），随后是
+\code{mov \%esp,\%ebp}（机器码 \code{89 e5}）。按地址递增逐字节读取，得到
+\code{0x55} 和 \code{0x89}。格式串分别将两个值按十六进制输出，于是题设中出现
+\code{0x5589} 和换行。这里读的是机器码，和数组有没有被 \code{p1} 显式初始化无关。
+
+该输出不是可移植的 C 结论：同名声明类型不相容，默认 \code{-fno-common} 时也可能直接
+链接失败，且函数序言会随编译设置变化。若只验证逐字节打印，在可读取这些字节的前提下，
+应先把每个字节按 \code{unsigned char} 解释，再转为 \code{unsigned int} 传给 \code{\%x}，
+避免有符号 \code{char} 的提升影响输出。
+
+\question{可读写段的文件大小与内存大小}
+段首虚拟地址为 \code{0x08049448}。加载器从文件偏移 \code{0x448} 取
+\(\code{0xe8}=232\) 字节，映射到段的前 232 字节；但该段总共需要
+\(\code{0x104}=260\) 字节。两者之差为 \(\code{0x104}-\code{0xe8}=\code{0x1c}=28\) 字节。
+
+\result{段末从 \code{0x08049530} 到 \code{0x0804954b}（含两端）的 28 字节不必存于文件，
+装载时由加载器补零。}
+这通常对应 \code{.bss} 中未显式初始化或零初始化的静态存储期对象，也可能包含其对齐填充。
+\code{p\_filesz} 是文件提供的字节数，\code{p\_memsz} 是装载后的段大小；
+两者不同并不表示文件缺失了已初始化数据。
+
+\question{静态库的最短链接命令}
+先按本题常用的规则作答：不使用归档组，链接器从左到右处理参数。
+普通目标文件整体纳入链接；处理静态库时，只抽取能满足当前未解析符号的成员，
+离开该库后不会因为右边新出现的引用而自动回头。
+
+\begin{enumerate}
+\item \code{gcc p.o libx.a liby.a}。先载入 \code{p.o}，再用 \code{libx.a} 和 \code{liby.a}
+依次满足引用。最后 \code{liby.a} 对 \code{p.o} 的引用可以直接匹配，后者已整体纳入，无需重复。
+\item \code{gcc p.o libx.a liby.a libx.a}。第一次扫描 \code{libx.a} 满足
+\code{p.o}；\code{liby.a} 被抽取后可能引入 \code{libx.a} 的新引用，故再列一次 \code{libx.a}。
+\item \code{gcc p.o libx.a liby.a libx.a libz.a}。先解决 \(p\to x\to y\)，
+重复 \code{libx.a} 解决 \(y\to x\)，最后用 \code{libz.a} 同时解决来自 \(x\) 和 \(y\) 的引用。
+\end{enumerate}
+
+以上是不启用归档组时能保证解析的最短顺序；若反向引用恰好命中已抽取的成员，可不重复。
+若允许 GNU ld 的归档组，且只计目标文件与库文件参数，第（2）、（3）小题还可写为：
+
+\begin{lstlisting}
+gcc p.o -Wl,--start-group libx.a liby.a -Wl,--end-group
+gcc p.o -Wl,--start-group libx.a liby.a -Wl,--end-group libz.a
+\end{lstlisting}
+
+组内的库会重复搜索；两条命令分别只需 3 个、4 个目标文件或库参数。
+
+\question{\code{swap.o} 的六处 \code{R\_386\_32} 重定位}
+\code{R\_386\_32} 要写入的 32 位值是 \(S+A\)：\(S\) 是目标符号最终的地址，
+\(A\) 是重定位前已存放在该 4 字节字段中的加数。题中
+\code{buf}、\code{bufp0}、\code{bufp1} 的地址依次是
+\code{0x080495c8}、\code{0x080495d0}、\code{0x08049620}。
+\code{.bss} 节符号的地址与 \code{bufp1} 一致，因为后者就在该节起始处。
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{cllclll}
+\toprule
+序号 & 符号（定义节） & 偏移 & 原题指令行 & 重定位类型 & 重定位前 & 重定位后\\
+\midrule
+1 & \code{bufp1}（\code{.bss}） & \code{0x08} & 6--7 & \code{R\_386\_32} & \code{0x00000000} & \code{0x08049620}\\
+2 & \code{buf}（\code{.data}）  & \code{0x0c} & 6--7 & \code{R\_386\_32} & \code{0x00000004} & \code{0x080495cc}\\
+3 & \code{bufp0}（\code{.data}）& \code{0x11} & 10   & \code{R\_386\_32} & \code{0x00000000} & \code{0x080495d0}\\
+4 & \code{bufp0}（\code{.data}）& \code{0x1b} & 14   & \code{R\_386\_32} & \code{0x00000000} & \code{0x080495d0}\\
+5 & \code{bufp1}（\code{.bss}） & \code{0x21} & 16   & \code{R\_386\_32} & \code{0x00000000} & \code{0x08049620}\\
+6 & \code{bufp1}（\code{.bss}） & \code{0x2a} & 20   & \code{R\_386\_32} & \code{0x00000000} & \code{0x08049620}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+同一条 \code{movl} 的偏移 \code{0x08} 处是目的地址 \code{\&bufp1}，
+\code{0x0c} 处是立即数 \code{\&buf[1]}。因 \code{int} 占 4 字节，只有后者的加数为 4，
+重定位后的小端字节为 \code{cc 95 04 08}。第 5、6 项的指令行是第 16、20 行，
+不是下方的重定位记录行。
+
+\end{document}
