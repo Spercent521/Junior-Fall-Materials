@@ -2,7 +2,7 @@
 
 ## 资料索引
 
-1. [./notes/README.md](./notes/README.md)（课程笔记） : 前置数学复习和第一至第五章 , 涵盖误差分析、方程求解、插值和拟合 .
-2. [./ppt/](./ppt/)（课件 PDF） : 笔记所用的课件版本见笔记目录 .
+1. [课程笔记](./notes/README.md)：前置数学复习、第一至第九章，以及考试范围。
+2. [课件 PDF](./ppt/PDF/)：笔记使用的版本和页数见学习导航。
 3. [./homework/](./homework/)（课程作业） : 作业题目和解题记录 .
-4. [./NumericalMethods7.1/](./NumericalMethods7.1/)（MATLAB 示例） : 数值算法的 MATLAB 实现 .
+4. [MATLAB 示例](./res/example-matlab-code/)：数值算法的配套实现。
