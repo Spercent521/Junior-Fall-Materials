@@ -7,7 +7,8 @@
 3. [./example_code/](./example_code/)（C 示例） : 配合笔记查阅的示例程序 .
 4. [./homework/](./homework/)（课程作业） : 作业、实验题目和报告模板 .
    1. 课程三次书面作业的答案主要参考 **计算机系统基础-习题解答-袁春风** , 一个可供参考的版本在 [./homework/csapp-solutions/CSAPP-Solution-Collection.pdf](./homework/csapp-solutions/CSAPP-Solution-Collection.pdf) . 
-5. [六个课程实验（csapp-labs）](https://github.com/CUG-Course-Res/csapp-labs)：实验题目、原始附件、报告模板和 Linux 环境说明集中在独立仓库；课程笔记、课件和书面作业请在本仓库查阅。
+5. 上机仓库：<https://github.com/CUG-Course-Res/csapp-labs>。实验题目、报告模板和环境说明在该仓库维护。
+6. 补充资料：[./res/](./res/)
 
 ## 考试题目
 

@@ -2,7 +2,9 @@
 
 ## 资料索引
 
-1. [课程笔记](./notes/README.md)：前置数学复习、第一至第九章，以及考试范围。
-2. [课件 PDF](./ppt/PDF/)：笔记使用的版本和页数见学习导航。
-3. [./homework/](./homework/)（课程作业） : 作业题目和解题记录 .
-4. [MATLAB 示例](./res/example-matlab-code/)：数值算法的配套实现。
+1. 课程笔记：[./notes/](./notes/README.md)
+2. 课件 PDF：[./ppt/PDF/](./ppt/PDF/)
+3. 课程作业：[./homework/](./homework/README.md)
+4. MATLAB 示例：[./res/example-matlab-code/](./res/example-matlab-code/)
+5. 上机仓库：<https://github.com/CUG-Course-Res/numerical_method-labs>
+6. 参考书：[./ebook/](./ebook/)
