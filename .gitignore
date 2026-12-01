@@ -41,6 +41,7 @@ node_modules/
 /software/project/class-02/submission/*.zip
 
 # Projects with their own Git repositories
+/computer_graphics/shangji/
 /software/project/01/
 /software/project/software-final/
 
