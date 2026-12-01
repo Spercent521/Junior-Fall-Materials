@@ -4,11 +4,11 @@
 
 | 章节 | 学习时要回答的问题 | 课件版本及页数 |
 | --- | --- | --- |
-| [第一章 预备知识](./chap1-preliminaries.md) | 已知误差限 , 能保证几位有效数字 ? | [20261129，83 页](../ppt/PDF/chap01-绪论.pdf) |
-| [第二章 非线性方程的解法](./chap2-nonlinear-equations.md) | 下一次近似点怎样选 , 凭什么停止 ? | [20260922，90 页](../ppt/PDF/chap02-非线性方程的解法.pdf) |
-| [第三章 线性方程组的数值解法](./chap3-linear-systems.md) | 怎样利用消元、三角结构或迭代求解 ? | [20261011，93 页](../ppt/PDF/chap03-方程组的数值解法.pdf) |
-| [第四章 插值法](./chap4-interpolation.md) | 要求经过节点时 , 怎样估计节点之间的值 ? | [20261110，97 页](../ppt/PDF/chap04-插值.pdf) |
-| [第五章 曲线拟合](./chap5-curve-fitting.md) | 不要求经过每个点时 , 怎样求最佳系数 ? | [20261114，52 页](../ppt/PDF/chap05-拟合.pdf) |
+| [第一章 预备知识](./chap01-preliminaries.md) | 已知误差限 , 能保证几位有效数字 ? | [20261129，83 页](../ppt/PDF/chap01-绪论.pdf) |
+| [第二章 非线性方程的解法](./chap02-nonlinear-equations.md) | 下一次近似点怎样选 , 凭什么停止 ? | [20260922，90 页](../ppt/PDF/chap02-非线性方程的解法.pdf) |
+| [第三章 线性方程组的数值解法](./chap03-linear-systems.md) | 怎样利用消元、三角结构或迭代求解 ? | [20261011，93 页](../ppt/PDF/chap03-方程组的数值解法.pdf) |
+| [第四章 插值法](./chap04-interpolation.md) | 要求经过节点时 , 怎样估计节点之间的值 ? | [20261110，97 页](../ppt/PDF/chap04-插值.pdf) |
+| [第五章 曲线拟合](./chap05-curve-fitting.md) | 不要求经过每个点时 , 怎样求最佳系数 ? | [20261114，52 页](../ppt/PDF/chap05-拟合.pdf) |
 | [第六章 数值微分](./chap06-numerical-differentiation.md) | 怎样从离散读数估计一个点的斜率 ? | [20261129，23 页](../ppt/PDF/chap06-数值微分.pdf) |
 | [第七章 数值积分](./chap07-numerical-integration.md) | 怎样从几个样本估计整段面积 ? | [20261117，76 页](../ppt/PDF/chap07-数值积分.pdf) |
 | [第八章 数值优化](./chap08-numerical-optimization.md) | 不知道导数时 , 怎样缩小极小点所在区间 ? | [20261129，55 页](../ppt/PDF/chap08-数值优化.pdf) |
