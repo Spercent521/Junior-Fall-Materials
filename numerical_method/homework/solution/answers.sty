@@ -1,0 +1,10 @@
+\ProvidesPackage{answers}
+\RequirePackage[a4paper,left=25mm,right=25mm,top=24mm,bottom=24mm]{geometry}
+\RequirePackage{amsmath,amssymb,xcolor,booktabs}
+\definecolor{chapterblue}{HTML}{0432FF}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\newcommand{\chaptertitle}[1]{\begin{center}\heiti\fontsize{18}{24}\selectfont\color{chapterblue}第#1章作业\quad 参考答案\end{center}\medskip}
+\newcommand{\question}[2]{\par\medskip\textbf{#1}\quad #2\par\nopagebreak}
+\newcommand{\sol}{\textbf{解：}}

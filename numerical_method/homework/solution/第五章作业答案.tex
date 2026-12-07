@@ -1,0 +1,41 @@
+\documentclass[UTF8,fontset=fandol,12pt]{ctexart}
+\usepackage{answers}
+\begin{document}
+\chaptertitle{五}
+\question{5.1}{根据下表中 15 个人的身高与体重数据，利用适当的变量替换，建立体重 $y$（千克）与身高 $x$（米）的函数模型。}
+\[
+\begin{array}{c|rrrrr}
+\text{身高}\,x&0.75&0.86&0.96&1.08&1.12\\
+\text{体重}\,y&10&12&15&17&20\\ \hline
+\text{身高}\,x&1.26&1.35&1.51&1.55&1.60\\
+\text{体重}\,y&27&35&41&48&50\\ \hline
+\text{身高}\,x&1.63&1.67&1.71&1.78&1.85\\
+\text{体重}\,y&51&54&59&66&75
+\end{array}
+\]
+\sol 数据中 $x,y$ 均为正数，且体重随身高增加，整体呈向上弯曲的趋势。选题中给出的幂函数模型 $y=ax^b$（$a>0$）。两边取自然对数，令
+\[
+ X=\ln x,\qquad Y=\ln y,\qquad A=\ln a,
+\]
+则 $\ln y=\ln a+b\ln x$ 化为直线方程 $Y=A+bX$。
+
+对 15 组变换后的数据，令残差平方和 $S=\sum_{i=1}^{15}(Y_i-A-bX_i)^2$ 最小。分别对 $A,b$ 求偏导并令其为零，得到正规方程
+\[
+\begin{cases}
+15A+(\sum X_i)b=\sum Y_i,\\
+(\sum X_i)A+(\sum X_i^2)b=\sum X_iY_i .
+\end{cases}
+\]
+例如，第一组数据变换为 $(\ln 0.75,\ln 10)\approx(-0.287682,2.302585)$。同样处理全部数据并求和，代入得
+\[
+\begin{cases}
+15A+4.29224331b=52.17795855,\\
+4.29224331A+2.35268188b=17.53022392.
+\end{cases}
+\]
+解得 $A\approx2.817010$，$b\approx2.311801$。还原系数 $a=e^A\approx16.726757$，故可取模型
+\[
+ \boxed{\widehat y=16.726757\,x^{2.311801}},\qquad 0.75\le x\le1.85.
+\]
+这里最小化的是对数体重的残差平方和。用所得模型算回千克，在这 15 组样本上的均方根误差约为 $2.15$ 千克。
+\end{document}
