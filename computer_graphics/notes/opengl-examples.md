@@ -1,116 +1,242 @@
-# A.1 功能、流水线与基本语法
+本专题通过固定功能 OpenGL 的程序实例 , 说明一个图形程序怎样从窗口创建走到最终像素 . 程序提交的顶点不会立即变成屏幕颜色 , 而是依次经过状态设置、模型与观察变换、投影、裁剪、光栅化和深度测试 .
 
-这里使用固定功能 OpenGL、GLU 与 GLUT 的兼容环境 . GL 负责图元、状态和绘制 , GLU 提供相机、透视等较高层操作 , GLUT 管窗口和事件 ; WGL 是 Windows 的上下文接口 , AUX 是早期辅助库 , 不是这段程序的必需依赖 . `glColor3f` 中 `gl` 指核心库 , `Color` 改颜色 , `3f` 表示三个浮点分量 . GL 的无符号短整数叫 `GLushort` , 不要从讲义的类型表推断所有平台上的 C `long` 都是 32 位 .
+# A.1 OpenGL 图形软件包
 
-一条顶点命令不是直接给屏幕某一格着色 : 应用提交顶点和状态 , 顶点变换到观察系 , 投影、裁剪、映到视口 , 再光栅化成片元 , 通过深度等测试后才写入缓冲 . 观察、光照、纹理、混合等实际启用的状态决定同一几何可以产生怎样不同的像素 .
+## A.1.1 OpenGL 的职责
 
-# A.2 程序实例
+OpenGL 负责描述图元、设置绘制状态并执行图形流水线 . 它不负责创建操作系统窗口 , 也不负责处理全部键盘和鼠标事件 .
 
-## A.2.1 绘制矩形
+常见组件的职责是 :
 
-先 `glutInit` , 选择颜色与缓冲模式 , 设窗口尺寸 , 再创建窗口 , 此后才有可供 GL 设置的上下文 . 用 `glutDisplayFunc` 注册绘制回调 , 不是仅在 `main` 里画一次 ; 窗口暴露或请求刷新时 , 回调还要能重画 . 原例设白背景和正交窗口 $(0,0)$ 到 $(200,150)$ , 绘制时先清颜色缓冲 , 再设红色 , 调用 `glRectf(50,100,150,50)` . 在 $400\times300$ 窗口中 , 矩形跨度是 $200\times100$ 像素 . 单缓冲调用 `glFlush()` 提交命令 ; 双缓冲通常在后台画完后交换前后台 .
+- **OpenGL** : 顶点、图元、颜色、矩阵和绘制状态 ;
+- **GLU** : 提供正交投影、透视投影和相机等较高层辅助函数 ;
+- **GLUT** : 创建窗口、注册回调和进入事件循环 ;
+- **操作系统接口** : 创建实际的图形上下文 .
 
-跟着一次显示回调看画面 . 视口铺满 $400\times300$ 窗口 , 坐标原点在左下 . 先清缓冲 , 此时整张图白色 ; 设当前颜色为红色时 , 屏幕还没变化 , 因为还没有提交图元 . 接着矩形的一个角 $(50,100)$ 横向占 $50/200=1/4$ , 纵向占 $100/150=2/3$ , 映到设备坐标 $(100,200)$ . 对角 $(150,50)$ 则映到 $(300,100)$ . 于是设备中心 $(200,150)$ 落在两角围成的区域内 , 栅格化后应是红色 ; $(20,20)$ 在矩形外 , 仍是刚清出的白色 . 由两个设备角相减也能复核宽 200、高 100 , 不要把 `glRectf` 的后两个参数当作宽和高 .
+一条顶点命令只是向流水线提交一个顶点 . 顶点还要经过矩阵变换、投影、裁剪和光栅化 , 最后才可能写入颜色缓冲 .
 
-## A.2.2 绘制奥运五环
+## A.1.2 OpenGL 的基本语法
 
-`glGenLists(1)` 申请一个显示列表编号 , `glNewList(id,GL_COMPILE)` 至 `glEndList()` 把绘图命令记录下来 , 随后 `glCallList(id)` 才重放 . 五次 `glutSolidTorus(0.5,20,15,50)` 使用相同管半径和环半径 , 改变颜色和累计位移形成不同环 . `ChangeSize` 更新视口与投影 , `Display` 在模型视图矩阵上从单位阵重画 , 否则渲染一帧留下的位移会在下一帧继续累积 . 五次位移和逐个环心见 [4.4.1 五环](./chap04-geometric-modeling.md) .
+OpenGL 函数名通常包含库前缀、功能名称和参数类型后缀 . 例如 :
 
-**把累计平移改写为独立摆放 . ** 原例中黄环先左移 22 , 绿环再右移 44 , 因为当前原点已经在 $x=-22$ , 绿环实际落在 $-22+44=22$ . 若想让每个环都从共同的父坐标系出发 , 就不能照搬第二个增量 44 . 下面只看这两个环 ; 调用时应已选中 `GL_MODELVIEW` , 且父矩阵已经放好整组五环 :
+```c
+glColor3f(1.0f, 0.0f, 0.0f);
+```
+
+`gl` 表示 OpenGL 函数 , `Color` 表示设置颜色 , `3f` 表示三个 `float` 参数 , 分别对应红、绿、蓝分量 .
+
+OpenGL 的状态会持续影响后续绘制 . 例如调用 `glColor3f` 后 , 颜色状态会保持为新值 , 直到程序再次修改它 . 矩阵、颜色、线宽、面模式和深度测试都属于可能持续生效的状态 .
+
+# A.2 OpenGL 程序实例
+
+## A.2.1 窗口管理
+
+一个基本程序需要完成以下工作 :
+
+1. 初始化 GLUT ;
+2. 选择颜色缓冲、双缓冲和深度缓冲 ;
+3. 设置窗口初始大小 ;
+4. 创建窗口 ;
+5. 注册窗口大小变化和显示回调 ;
+6. 进入事件循环 .
+
+窗口创建以后 , 程序才拥有可以使用的 OpenGL 上下文 . 绘图代码通常写在显示回调中 , 因为窗口暴露、缩放或系统请求刷新时 , 程序需要重新绘制整帧 .
+
+## A.2.2 绘制矩形
+
+下面的代码使用二维正交观察窗口绘制一个矩形 :
+
+```c
+void ChangeSize(int w, int h) {
+    glViewport(0, 0, w, h);
+    glMatrixMode(GL_PROJECTION);
+    glLoadIdentity();
+    gluOrtho2D(0, 200, 0, 150);
+    glMatrixMode(GL_MODELVIEW);
+    glLoadIdentity();
+}
+
+void Display(void) {
+    glClear(GL_COLOR_BUFFER_BIT);
+    glColor3f(1.0f, 0.0f, 0.0f);
+    glRectf(50.0f, 100.0f, 150.0f, 50.0f);
+    glFlush();
+}
+```
+
+程序在 `ChangeSize` 中完成观察设置 :
+
+- `glViewport` 指定结果写入窗口的哪个像素矩形 ;
+- `glMatrixMode(GL_PROJECTION)` 选择投影矩阵 ;
+- `glLoadIdentity` 清除旧投影 ;
+- `gluOrtho2D(0, 200, 0, 150)` 把二维坐标窗口设为宽 200、高 150 ;
+- 最后切回 `GL_MODELVIEW` , 避免后续模型变换误改投影矩阵 .
+
+`glRectf(50,100,150,50)` 给出矩形的两个对角坐标 , 不是 "左下角加宽高" . 在坐标窗口中 , 矩形横向范围是 $[50,150]$ , 纵向范围是 $[50,100]$ .
+
+如果视区为 $400\times300$ , 横向坐标按比例放大 2 倍 , 纵向坐标也按比例放大 2 倍 . 因此矩形在设备上的宽度为 200 像素 , 高度为 100 像素 .
+
+## A.2.3 绘制奥运五环
+
+五环程序重复绘制同一种环形图元 , 但每次改变颜色和位置 . 重复绘制时 , 程序必须注意矩阵状态会累积 .
 
 ```cpp
 void drawRing(float x, float r, float g, float b) {
     glPushMatrix();
-    glTranslatef(x, 0, 0);
+    glTranslatef(x, 0.0f, 0.0f);
     glColor3f(r, g, b);
     glutSolidTorus(0.5, 20.0, 15, 50);
     glPopMatrix();
 }
-// In the display callback, after setting the parent transform:
-// drawRing(-22, 1, 1, 0);
-// drawRing( 22, 0, 1, 0);
 ```
 
-假设父矩阵已把整组向右平移 10 . 第一次压栈后局部原点落在 $10-22=-12$ , 弹栈后原点回到 10 , 不是回到世界原点 0 . 第二个环便落在 $10+22=32$ , 两环间距仍为 44 . 这里每次都重新设颜色 , 因为弹出的是矩阵 , 不会顺便把绿、黄等绘制状态恢复成原值 .
+`glPushMatrix` 保存当前模型视图矩阵 . `glTranslatef` 只影响这一个环 . `glPopMatrix` 恢复绘制该环之前的矩阵 , 因此下一个环仍从共同的父坐标系开始 .
+
+`glPopMatrix` 只恢复矩阵 , 不恢复颜色状态 . 因此每次绘制环时都要重新设置颜色 .
+
+如果不使用压栈和弹栈 , 而是连续调用多个平移 , 第二个平移会叠加在第一个平移之后 . 此时传入的不是 "相对世界原点的位置” , 而是“相对于当前坐标系的位移" .
 
 # A.3 在 OpenGL 中绘图
 
-`glBegin(mode)` 与 `glEnd()` 之间依序给顶点 . 四个顶点 A、B、C、D 在 `GL_LINES` 下组成 AB、CD ; `GL_LINE_STRIP` 再连 BC ; `GL_LINE_LOOP` 还闭合 DA . `GL_POINTS` 各画一点 . `GL_TRIANGLES` 每三个点一面 ; `GL_TRIANGLE_STRIP` 每添一点与前两点成面 ; 扇形 `GL_TRIANGLE_FAN` 一直复用第一个点 . `GL_QUADS` 四点一面 , `GL_QUAD_STRIP` 每添一对点扩一个四边形 . 单个 `GL_POLYGON` 要求共面、凸且不自交 , 凹轮廓应先三角化 .
+## A.3.1 图元模式
 
-`glPointSize`、`glLineWidth` 设置后续点线属性 ; 线段点划可用 `glLineStipple` 的位模式及重复因子 . `glFrontFace` 规定正面绕序 , `glPolygonMode` 指定面按填充、线或点显示 , `glShadeModel` 的平滑指顶点颜色插值 , 不等于反走样 . 点线平滑与混合配合时 , 边缘样本的覆盖率可以成为透明度 : 红色覆盖蓝背景的四分之一 , 按源透明度混合得到 $(0.25,0,0.75)$ 而不是整格纯红 .
+`glBegin(mode)` 和 `glEnd()` 之间提交的顶点 , 会按照 `mode` 组合成不同图元 .
 
-为什么模式不能只看顶点个数来猜 ? 依次提交 $A=(0,0),B=(1,0),C=(1,1),D=(0,1)$ . `GL_LINES` 每收齐两个点就重新开始 , 先画底边 $AB$ , 再画顶边 $CD$ , 左右边都没有 . `GL_LINE_STRIP` 从上一点继续 , 因而多出右边 $BC$ , 但最后停在 $D$ . 只有 `GL_LINE_LOOP` 会自动从 $D$ 回到 $A$ 补左边 . 三种模式用的是同一组坐标 , 差别是怎样把顶点组成图元 , 还没涉及颜色或深度测试 .
+常用模式包括 :
 
-# A.4 二维观察与三维变换
+- `GL_POINTS` : 每个顶点生成一个点 ;
+- `GL_LINES` : 每两个顶点生成一条独立线段 ;
+- `GL_LINE_STRIP` : 相邻顶点依次连接成折线 ;
+- `GL_LINE_LOOP` : 连接成闭合折线 ;
+- `GL_TRIANGLES` : 每三个顶点生成一个三角形 ;
+- `GL_TRIANGLE_STRIP` : 复用前两个顶点连续生成三角形 ;
+- `GL_TRIANGLE_FAN` : 固定第一个顶点 , 连接后续顶点生成三角形 .
 
-视口 `glViewport(x,y,w,h)` 定义像素矩形 ; `gluOrtho2D(l,r,b,t)` 定义二维坐标窗口 ; 三维正交投影用 `glOrtho(l,r,b,t,n,f)` . `glFrustum(l,r,b,t,n,f)` 用近面的四条边和近远距离定义透视 , `gluPerspective(fovy,aspect,n,f)` 则用垂直视场角、宽高比和正的近远距离定义对称截锥 . `gluLookAt` 的三组三元数依次是眼点、注视点、向上参考方向 , 不是三个旋转角 .
+同一组顶点在不同模式下会产生不同图形 , 原因是模式规定了 "哪些顶点属于同一个图元" , 而不是顶点坐标发生了变化 .
 
-下面的补充程序把回调、矩阵栈、观察与投影放在一次绘制中 . 画面是蓝色中心球和绕它旋转的红色小球 , 用来练习课堂提及的 "原子旋转" 机制 , 不是该课堂程序的源码 .
+## A.3.2 多边形面
+
+`GL_POLYGON` 将一组顶点解释为一个多边形面 . 为了保证结果可靠 , 顶点通常应共面、按一致方向排列 , 并且多边形不能自交 . 复杂凹多边形通常应先三角化 , 再提交三角形 .
+
+面顶点的绕序还会影响正面和背面判断 . 程序可以使用 `glFrontFace` 指定哪种绕序表示正面 , 再通过背面剔除减少不需要绘制的面 .
+
+## A.3.3 图元属性
+
+属性状态控制后续图元如何显示 :
+
+- `glPointSize` 设置点大小 ;
+- `glLineWidth` 设置线宽 ;
+- `glLineStipple` 设置点划线模式 ;
+- `glPolygonMode` 设置面以填充、线框或点显示 ;
+- `glShadeModel` 设置颜色在顶点之间采用平面插值还是平滑插值 .
+
+这些属性不会改变图元的几何坐标 , 只改变光栅化和显示方式 .
+
+## A.3.4 OpenGL 中的反走样
+
+像素只能保存离散颜色 , 斜线边缘通常只覆盖像素的一部分 . 如果程序把边缘像素完全设为前景色 , 线条会出现锯齿 .
+
+反走样会根据像素覆盖程度或采样结果调整边缘颜色 . 边缘像素覆盖面积越小 , 前景颜色所占比例越低 ; 与背景混合后 , 边缘看起来更平滑 .
+
+反走样需要和混合等状态配合 . `glShadeModel(GL_SMOOTH)` 只是插值顶点颜色 , 不等于自动开启几何边缘反走样 .
+
+# A.4 OpenGL 中的二维观察和三维变换
+
+## A.4.1 视口、投影和模型视图
+
+OpenGL 将观察相关操作分为不同部分 :
+
+- `glViewport(x,y,w,h)` 指定像素视区 ;
+- 投影矩阵指定观察空间 ;
+- 模型视图矩阵指定物体变换和观察者变换 .
+
+二维正交投影使用 :
+
+```c
+gluOrtho2D(left, right, bottom, top);
+```
+
+三维正交投影使用 :
+
+```c
+glOrtho(left, right, bottom, top, near, far);
+```
+
+透视投影可以使用 :
+
+```c
+glFrustum(left, right, bottom, top, near, far);
+gluPerspective(fovy, aspect, near, far);
+```
+
+`gluLookAt` 用眼点、注视点和向上参考方向建立观察坐标系 :
+
+```c
+gluLookAt(eyeX, eyeY, eyeZ,
+          centerX, centerY, centerZ,
+          upX, upY, upZ);
+```
+
+这三个参数组不是三个旋转角 , 而是三个空间点或方向向量 .
+
+## A.4.2 矩阵操作
+
+`glMatrixMode` 选择当前矩阵栈 :
+
+```c
+glMatrixMode(GL_PROJECTION);
+glMatrixMode(GL_MODELVIEW);
+```
+
+`glLoadIdentity` 把当前矩阵重置为单位矩阵 . `glLoadMatrix*` 用新矩阵替换当前矩阵 ; `glMultMatrix*` 则把给定矩阵与当前矩阵相乘 .
+
+`glPushMatrix` 保存当前矩阵 , `glPopMatrix` 恢复保存的矩阵 . 程序可以用它表示父子层次 :
+
+1. 父物体先设置共同变换 ;
+2. 子物体压栈 ;
+3. 子物体附加自己的局部变换并绘制 ;
+4. 弹栈后恢复父物体状态 .
+
+矩阵调用顺序会影响最终结果 . OpenGL 的列向量约定与本项目二维、三维笔记前面使用的行向量约定在书写形式上不同 , 阅读代码时必须先确认矩阵和顶点的乘法方向 , 再判断哪个变换先作用 .
+
+## A.4.3 一个完整的三维观察流程
+
+下面的程序展示窗口、相机、投影、矩阵堆栈和深度测试如何配合 :
 
 ```cpp
-#ifdef __APPLE__
-#include <GLUT/glut.h>
-#else
-#include <GL/glut.h>
-#endif
+float angle = 0.0f;
 
-float angle = 0;
 void reshape(int w, int h) {
     if (h < 1) h = 1;
-    if (w < 1) w = 1;
     glViewport(0, 0, w, h);
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    gluPerspective(45, double(w) / h, 1, 30);
+    gluPerspective(45.0, double(w) / h, 1.0, 30.0);
     glMatrixMode(GL_MODELVIEW);
 }
+
 void display() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
     gluLookAt(0, 3, 7, 0, 0, 0, 0, 1, 0);
-    glColor3f(0.2f, 0.4f, 1);
+
+    glColor3f(0.2f, 0.4f, 1.0f);
     glutSolidSphere(0.7, 24, 16);
+
     glPushMatrix();
     glRotatef(angle, 0, 1, 0);
     glTranslatef(2, 0, 0);
     glScalef(0.3f, 0.3f, 0.3f);
-    glColor3f(1, 0.2f, 0.1f);
-    glutSolidSphere(1, 24, 16);
+    glColor3f(1.0f, 0.2f, 0.1f);
+    glutSolidSphere(1.0, 24, 16);
     glPopMatrix();
+
     glutSwapBuffers();
-}
-void tick(int) {
-    angle += 2;
-    if (angle >= 360) angle -= 360;
-    glutPostRedisplay();
-    glutTimerFunc(16, tick, 0);
-}
-int main(int argc, char **argv) {
-    glutInit(&argc, argv);
-    glutInitDisplayMode(GLUT_RGB | GLUT_DOUBLE | GLUT_DEPTH);
-    glutInitWindowSize(500, 400);
-    glutCreateWindow("Orbit");
-    glClearColor(1, 1, 1, 1);
-    glEnable(GL_DEPTH_TEST);
-    glutReshapeFunc(reshape);
-    glutDisplayFunc(display);
-    glutTimerFunc(16, tick, 0);
-    glutMainLoop();
-    return 0;
 }
 ```
 
-顶点实际经历缩小、移到距原点 2 个单位处、再绕中心公转 ; 交换平移和旋转的调用 , 球心就不会按同样的轨道运动 . `glPopMatrix()` 恢复的是当前栈顶矩阵 , 不恢复颜色 . 要改为正交观察 , 可在 `reshape` 的同一个位置以 `glOrtho(-3.0*w/h,3.0*w/h,-3,3,1,30)` 代替透视调用 ; 远处的球不再因距离更远而缩小 .
+蓝色球在世界原点 . 红色球先在自己的局部坐标中缩小 , 再根据当前矩阵被放置到旋转轨道上 . `glPushMatrix` 保证红球的旋转、平移和缩放不会影响后续物体 .
 
-把程序停在 `angle=90` 的一帧 , 分清 "模型坐标算到哪里”和“什么时候看到图" :
-
-| 时刻 | 当前状态发生什么改变 | 可以核对的结果 |
-|---|---|---|
-| 窗口大小设为 $500\times400$ | `reshape` 把投影栈清为单位阵 , 再设置透视 | 宽高比为 $500/400=1.25$ ; 最后切回模型视图栈 , 投影仍保存着 |
-| 本帧开始 | 清颜色和深度 , 重设模型视图并放置相机 | 蓝球在世界原点 , 不继承上一帧红球的旋转 |
-| 绘制红球 | 压栈保存相机矩阵 , 再附加旋转、平移、缩放 | 球心从局部 $(0,0,0)$ 开始 , 缩小后仍是零 ; 平移到 $(2,0,0)$ , 绕正 $y$ 转直角到世界坐标 $(0,0,-2)$ |
-| 检查球的大小 | 跟踪球面上一点 $(1,0,0)$ , 做相同三步 | 依次为 $(0.3,0,0),(2.3,0,0),(0,0,-2.3)$ , 离新球心仍是 0.3 |
-| 本帧结束 | 弹栈恢复相机矩阵 , 前后台交换 | 两球都画完的图像现在显示 ; 弹栈不会擦掉已写入的像素 |
-
-定时回调只把角度从 90 改为 92 并请求重绘 , 不直接画球 . 下一次 `display` 从世界原点和新的绝对角 92 重新计算 , 不是在上一帧的位置上再转 92 度 . 因此窗口被遮挡后重新显示 , 同一角度也能重画出同一幅图 .
+每帧开始时同时清除颜色缓冲和深度缓冲 . 定时器只更新 `angle` 并请求重绘 , 真正的绘制仍在 `display` 回调中完成 . 因此窗口重新暴露时 , 程序可以根据当前角度重新生成完整画面 .

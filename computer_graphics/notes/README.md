@@ -14,6 +14,7 @@
 | 第 9 章　消隐 [./chap09-hidden-surface-removal.md](./chap09-hidden-surface-removal.md) | 按 "比较对象、可见判据、所属空间" 对照六种算法 . |
 | 专题 A　OpenGL 编程实例 [./opengl-examples.md](./opengl-examples.md) | 从空白写出创建窗口、注册回调、设置相机和投影、分层绘图的程序 . |
 | 专题 B　编码裁剪程序设计 [./cohen-sutherland-clipping.md](./cohen-sutherland-clipping.md) | 给端点编码 , 更新交点 , 检查原程序不终止与错改端点的情形 . |
+| 专题 C　OpenGL Tutorial [./OpenGL-tutorial/README.md](./OpenGL-tutorial/README.md) | 从窗口、图元和状态开始，逐步进入变换、投影、CS 算法和完整三维程序 . |
 
 ## 0.2 来源与编号对照
 
