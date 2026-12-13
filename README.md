@@ -6,11 +6,11 @@
 
 ## 课程目录
 
-1. 计算机系统基础：[./csapp/README.md](./csapp/README.md)
-2. 计算方法：[./numerical_method/README.md](./numerical_method/README.md)
-3. 计算机图形学：[./computer_graphics/README.md](./computer_graphics/README.md)
-4. 数学建模：[./mathmodel/README.md](./mathmodel/README.md)
-5. 软件课程设计：[./software/README.md](./software/README.md)
+1. 计算机系统基础：[./csapp/](./csapp/)
+2. 计算方法：[./numerical_method/](./numerical_method/)
+3. 计算机图形学：[./computer_graphics/](./computer_graphics/)
+4. 数学建模：[./mathmodel/](./mathmodel/)
+5. 软件课程设计：[./software/](./software/)
 
 ## For the Great Good
 
