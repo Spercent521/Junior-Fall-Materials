@@ -2,3 +2,5 @@
 
 csapp-labs/
 
+# Local reverse-engineering tools; not part of the course repository.
+/tools/

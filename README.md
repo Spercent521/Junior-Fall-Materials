@@ -2,15 +2,17 @@
 
 ## 基本说明
 
-从下列课程入口查找资料。独立维护的上机或课设项目由课程页指向对应仓库。
+从下列课程入口查找资料 . 独立维护的上机或课设项目由课程页指向对应仓库 .
 
 ## 课程目录
 
-1. 计算机系统基础：[./csapp/](./csapp/)
-2. 计算方法：[./numerical_method/](./numerical_method/)
-3. 计算机图形学：[./computer_graphics/](./computer_graphics/)
-4. 数学建模：[./mathmodel/](./mathmodel/)
-5. 软件课程设计：[./software/](./software/)
+1. 计算机系统基础 : [./csapp/](./csapp/)
+2. 计算方法 : [./numerical_method/](./numerical_method/)
+3. 计算机图形学 : [./computer_graphics/](./computer_graphics/)
+4. 数学建模 : [./mathmodel/](./mathmodel/)
+5. 软件课程设计 : [./software/](./software/)
+6. 分布式数据系统 : [./distributed-data-systems/](./distributed-data-systems/)
+7. 嵌入式系统 : [./Embedded-system/](./Embedded-system/)
 
 ## For the Great Good
 

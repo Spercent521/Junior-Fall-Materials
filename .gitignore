@@ -19,6 +19,7 @@ node_modules/
 !.env.*.example
 
 # Generated working files
+/distributed-data-systems/.playwright-mcp/
 /csapp/tmp/course-notes/
 /software/.playwright-mcp/
 
@@ -41,6 +42,9 @@ node_modules/
 /software/project/class-02/submission/*.zip
 
 # Projects with their own Git repositories
+/csapp/project/
+/Embedded-system/Embedded-system-labs/
+/software/project/inspection-management/
 /computer_graphics/shangji/
 /mathmodel/shangji/
 /software/project/01/

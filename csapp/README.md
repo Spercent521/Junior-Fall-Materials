@@ -9,6 +9,7 @@
    1. 课程三次书面作业的答案主要参考 **计算机系统基础-习题解答-袁春风** , 一个可供参考的版本在 [./homework/csapp-solutions/CSAPP-Solution-Collection.pdf](./homework/csapp-solutions/CSAPP-Solution-Collection.pdf) .
 5. 上机仓库：<https://github.com/CUG-Course-Res/csapp-labs>。实验题目、报告模板和环境说明在该仓库维护。
 6. 补充资料：[./res/](./res/)
+7. 课程项目 optrecover : <https://github.com/CUG-Course-Res/optrecover>
 
 ## 考试题目
 
